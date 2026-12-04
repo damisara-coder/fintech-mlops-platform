@@ -7,6 +7,11 @@ metadata:
     app: ml-service
 spec:
   replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: ml-service
@@ -36,16 +41,19 @@ spec:
               path: /health
               port: 8000
             periodSeconds: 5
+            timeoutSeconds: 5
             failureThreshold: 24
           readinessProbe:
             httpGet:
               path: /health
               port: 8000
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3

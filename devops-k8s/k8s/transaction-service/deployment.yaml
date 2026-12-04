@@ -6,7 +6,12 @@ metadata:
   labels:
     app: transaction-service
 spec:
-  replicas: 1
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: transaction-service
@@ -41,16 +46,19 @@ spec:
               path: /actuator/health/liveness
               port: 8083
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /actuator/health/readiness
               port: 8083
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /actuator/health/liveness
               port: 8083
             periodSeconds: 10
+            timeoutSeconds: 5
             failureThreshold: 3
