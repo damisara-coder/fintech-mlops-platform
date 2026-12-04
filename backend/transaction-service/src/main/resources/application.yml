@@ -18,6 +18,16 @@ spring:
 services:
   risk-service:
     url: ${RISK_SERVICE_URL:http://localhost:8084}
+  audit-service:
+    url: ${AUDIT_SERVICE_URL:http://localhost:8086}
+  notification-service:
+    url: ${NOTIFICATION_SERVICE_URL:http://localhost:8085}
+  customer-service:
+    url: ${CUSTOMER_SERVICE_URL:http://localhost:8082}
+  auth-service:
+    url: ${AUTH_SERVICE_URL:http://localhost:8081}
+  ml-service:
+    url: ${ML_SERVICE_URL:http://localhost:8000}
 
 management:
   endpoints:

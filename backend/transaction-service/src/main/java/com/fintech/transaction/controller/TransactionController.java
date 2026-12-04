@@ -1,5 +1,8 @@
 package com.fintech.transaction.controller;
 
+import com.fintech.transaction.dto.HumanReviewItemDto;
+import com.fintech.transaction.dto.ReviewActionRequest;
+import com.fintech.transaction.dto.ReviewActionResponse;
 import com.fintech.transaction.dto.SimulationRequest;
 import com.fintech.transaction.dto.SimulationResponse;
 import com.fintech.transaction.dto.TransactionRequest;
@@ -86,5 +89,26 @@ public class TransactionController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(limited);
+    }
+
+    /**
+     * File d'attente Human Review enrichie (Maquette 3 & docs/contracts/human-review-contract.json).
+     * Triée par incertitude décroissante.
+     */
+    @GetMapping("/human-review")
+    public ResponseEntity<List<HumanReviewItemDto>> getHumanReviewQueue() {
+        return ResponseEntity.ok(transactionProcessingService.getHumanReviewQueue());
+    }
+
+    /**
+     * Décision humaine d'un analyste sur une transaction incertaine (APPROVED / REJECTED / ESCALATED).
+     */
+    @PostMapping("/{id}/review")
+    public ResponseEntity<ReviewActionResponse> submitHumanReview(
+            @PathVariable String id,
+            @RequestBody ReviewActionRequest request) {
+        return transactionProcessingService.submitReview(id, request)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

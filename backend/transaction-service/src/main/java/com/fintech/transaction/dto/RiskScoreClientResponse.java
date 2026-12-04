@@ -28,9 +28,21 @@ public class RiskScoreClientResponse {
 
     private Double uncertainty;
 
+    private List<FactorDto> factors;
+
     @JsonProperty("audit_id")
     private String auditId;
 
     @JsonProperty("decided_at")
     private Instant decidedAt;
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class FactorDto {
+        private String f;
+        private Double c;
+    }
 }

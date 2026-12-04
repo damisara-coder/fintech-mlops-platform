@@ -149,6 +149,6 @@ class RiskDecisionServiceTest {
         assertEquals("HUMAN_REVIEW", fallbackResponse.getDecision());
         assertEquals(50, fallbackResponse.getRiskScore());
         assertEquals("MEDIUM", fallbackResponse.getRiskBand());
-        assertEquals("FALLBACK_OFFLINE", fallbackResponse.getModelVersion());
+        assertEquals("fallback-rule-v1", fallbackResponse.getModelVersion());
     }
 }

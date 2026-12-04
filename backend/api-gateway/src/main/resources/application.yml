@@ -41,11 +41,11 @@ spring:
           predicates:
             - Path=/api/v1/customers/**, /api/v1/accounts/**
 
-        # Transaction Service (création transactions, historique, simulateur)
+        # Transaction Service (création transactions, historique, simulateur, human-review, KPIs, system health)
         - id: transaction-service
           uri: ${TRANSACTION_SERVICE_URL:http://localhost:8083}
           predicates:
-            - Path=/api/v1/transactions/**
+            - Path=/api/v1/transactions/**, /api/v1/dashboard/**, /api/v1/system/**
 
         # Risk Service (évaluation de risque, scoring)
         - id: risk-service

@@ -15,6 +15,7 @@ public class AuthResponse {
     private String refreshToken;
 
     private String role;
+    private String name;
     private String email;
     private String organization;
 

@@ -28,5 +28,8 @@ public class TransactionRequest {
     @JsonProperty("ip_address")
     private String ipAddress;
 
+    @JsonProperty("ip_country")
+    private String ipCountry;
+
     private Map<String, Double> features;
 }

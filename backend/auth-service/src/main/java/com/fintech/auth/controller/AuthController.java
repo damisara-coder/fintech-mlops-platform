@@ -30,21 +30,11 @@ public class AuthController {
      */
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
-        String email = loginRequest.getEmail();
-        String role;
+        String rawId = loginRequest.getEmail() != null ? loginRequest.getEmail() : loginRequest.getUsername();
+        String email = (rawId != null && !rawId.isBlank()) ? rawId : "amina@bank-fintech.com";
+        String role = resolveRole(email);
+        String name = resolveName(email);
         String defaultOrg = loginRequest.getOrganization() != null ? loginRequest.getOrganization() : "Risk Operations";
-
-        if ("amina@bank-fintech.com".equalsIgnoreCase(email)) {
-            role = "ANALYST";
-        } else if ("karim@bank-fintech.com".equalsIgnoreCase(email)) {
-            role = "RISK_OPS";
-        } else if ("sofia@bank-fintech.com".equalsIgnoreCase(email) || "yanis@bank-fintech.com".equalsIgnoreCase(email)) {
-            role = "DEV";
-        } else if ("mehdi@bank-fintech.com".equalsIgnoreCase(email)) {
-            role = "ADMIN";
-        } else {
-            role = "ANALYST";
-        }
 
         String accessToken = tokenProvider.generateToken(email, role, defaultOrg);
         String refreshToken = tokenProvider.generateRefreshToken(email, role, defaultOrg);
@@ -53,12 +43,21 @@ public class AuthController {
                 .token(accessToken)
                 .refreshToken(refreshToken)
                 .role(role)
+                .name(name)
                 .email(email)
                 .organization(defaultOrg)
                 .expiresIn(3600L)
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    private String resolveRole(String email) {
+        if ("amina@bank-fintech.com".equalsIgnoreCase(email)) return "ANALYST";
+        if ("karim@bank-fintech.com".equalsIgnoreCase(email)) return "RISK_OPS";
+        if ("sofia@bank-fintech.com".equalsIgnoreCase(email) || "yanis@bank-fintech.com".equalsIgnoreCase(email)) return "DEV";
+        if ("mehdi@bank-fintech.com".equalsIgnoreCase(email)) return "ADMIN";
+        return "ANALYST";
     }
 
     /**
@@ -84,12 +83,30 @@ public class AuthController {
                 .token(newAccessToken)
                 .refreshToken(newRefreshToken)
                 .role(role)
+                .name(resolveName(email))
                 .email(email)
                 .organization(organization)
                 .expiresIn(3600L)
                 .build();
 
         return ResponseEntity.ok(response);
+    }
+
+    private String resolveName(String email) {
+        if ("amina@bank-fintech.com".equalsIgnoreCase(email)) return "Amina";
+        if ("karim@bank-fintech.com".equalsIgnoreCase(email)) return "Karim";
+        if ("sofia@bank-fintech.com".equalsIgnoreCase(email)) return "Sofia";
+        if ("yanis@bank-fintech.com".equalsIgnoreCase(email)) return "Yanis";
+        if ("mehdi@bank-fintech.com".equalsIgnoreCase(email)) return "Mehdi";
+        if (email != null && email.contains("@") && email.indexOf('@') > 0) {
+            return capitalize(email.substring(0, email.indexOf('@')));
+        }
+        return "Analyste";
+    }
+
+    private String capitalize(String s) {
+        if (s == null || s.isEmpty()) return "Analyste";
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     /**

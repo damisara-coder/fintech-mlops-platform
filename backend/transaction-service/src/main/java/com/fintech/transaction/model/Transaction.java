@@ -57,6 +57,24 @@ public class Transaction {
     @Column(name = "risk_score")
     private Integer riskScore; // 0 à 100
 
+    private Double probability;
+
+    @Column(name = "uncertainty_score")
+    private Double uncertaintyScore;
+
+    @Column(name = "model_version", length = 50)
+    private String modelVersion;
+
+    @Column(name = "latency_ms")
+    private Integer latencyMs;
+
+    @Column(name = "review_status", length = 30)
+    @Builder.Default
+    private String reviewStatus = "NONE"; // NONE, PENDING_REVIEW, REVIEWED_APPROVED, REVIEWED_REJECTED, ESCALATED
+
+    @Column(name = "reviewer_comment", columnDefinition = "TEXT")
+    private String reviewerComment;
+
     @Column(name = "created_at")
     @Builder.Default
     private Instant createdAt = Instant.now();

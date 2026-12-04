@@ -4,7 +4,7 @@
 
 \## Statut
 
-Proposé (à valider par P1 et P2)
+Validé par P1 (en attente de confirmation finale P2 & équipe pour libellés SHAP génériques)
 
 
 
@@ -48,7 +48,7 @@ Le modèle de P2 est entraîné sur le dataset ULB : V1..V28 sont des composante
 
 \- \*\*Actions\*\* :
 
-&#x20; - P1 : dans `predict-contract.json`, `required` = les 29 champs et `additionalProperties` = false.
+&#x20; - \[x] P1 : dans `predict-contract.json`, `required` = les 29 champs et `additionalProperties` = false. (Fait)
 
 &#x20; - P2 : tant que le champion n'est pas livré, `interval` vaut `\[p, p]` et l'incertitude est le placeholder `1 - abs(2p - 1)`.
 

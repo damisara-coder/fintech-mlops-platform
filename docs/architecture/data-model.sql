@@ -52,6 +52,12 @@ CREATE TABLE IF NOT EXISTS transactions (
     status VARCHAR(30) DEFAULT 'PENDING', -- PENDING, EVALUATED, FAILED
     decision VARCHAR(30), -- APPROVED, BLOCKED, HUMAN_REVIEW
     risk_score INT,       -- 0 à 100
+    probability DOUBLE PRECISION,
+    uncertainty_score DOUBLE PRECISION,
+    model_version VARCHAR(50),
+    latency_ms INT,
+    review_status VARCHAR(30) DEFAULT 'NONE',
+    reviewer_comment TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
