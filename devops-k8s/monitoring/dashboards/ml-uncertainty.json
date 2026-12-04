@@ -1,0 +1,29 @@
+{
+  "title": "FinTech ML Inference & Uncertainty",
+  "uid": "fintech-ml-uncertainty",
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "title": "ML Predictions Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(ml_predictions_total[1m]))",
+          "legendFormat": "predictions/s"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "ML Uncertainty Ratio",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(ml_uncertain_predictions_total[1m])) / clamp_min(sum(rate(ml_predictions_total[1m])), 0.001)",
+          "legendFormat": "uncertainty_ratio"
+        }
+      ]
+    }
+  ]
+}
