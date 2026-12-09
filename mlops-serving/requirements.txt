@@ -6,4 +6,4 @@ prometheus-client==0.21.0
 scikit-learn==1.9.1
 pandas==2.3.3
 numpy==2.4.3
-joblib>=1.4
+joblib>=1.4xgboost==3.2.0
