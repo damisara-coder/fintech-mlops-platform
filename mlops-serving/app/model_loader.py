@@ -6,6 +6,12 @@ MODEL_URI :
   - chemin vers un .joblib       -> modele local (ex. models/provisional/model.joblib)
   - models:/fraud-model/1 ou     -> modele charge depuis MLflow
     runs:/<run_id>/model
+
+Incertitude :
+  - si meta.json contient un bloc "conformal" {"method": "lac", "alpha": 0.05, "qhat": ...},
+    la bande [min(qhat, 1-qhat), max(qhat, 1-qhat)] sert d'intervalle et
+    is_uncertain = True quand la probabilite est dans cette bande ;
+  - sinon : regle provisoire 1 - |2p - 1| >= UNCERTAINTY_THRESHOLD, interval = [p, p].
 """
 import json
 import logging
@@ -24,12 +30,13 @@ UNCERTAINTY_THRESHOLD = float(os.getenv("UNCERTAINTY_THRESHOLD", "0.6"))
 
 
 class SklearnPredictor:
-    """Enveloppe un Pipeline sklearn (ou tout objet avec predict_proba)."""
+    """Enveloppe un Pipeline sklearn / XGBoost (ou tout objet avec predict_proba)."""
 
-    def __init__(self, model, version: str, columns: list[str]):
+    def __init__(self, model, version: str, columns: list[str], conformal: dict | None = None):
         self.model = model
         self.version = version
         self.columns = columns
+        self.conformal = conformal
 
     def predict(self, req: PredictRequest) -> dict:
         feats = req.features.model_dump()
@@ -37,14 +44,22 @@ class SklearnPredictor:
         df = pd.DataFrame([[feats[c] for c in self.columns]], columns=self.columns)
         p = float(self.model.predict_proba(df)[:, 1][0])  # non arrondi
 
-        # Regle provisoire (placeholder P2) : remplacee par MAPIE avec le champion
         uncertainty = 1 - abs(2 * p - 1)
+        if self.conformal:
+            qhat = float(self.conformal["qhat"])
+            lo, hi = min(qhat, 1 - qhat), max(qhat, 1 - qhat)
+            is_uncertain = lo <= p <= hi
+            interval = [lo, hi]
+        else:
+            # Regle provisoire (placeholder P2), remplacee par le conformal du champion
+            is_uncertain = uncertainty >= UNCERTAINTY_THRESHOLD
+            interval = [p, p]
         return {
             "prediction": int(p >= 0.5),
             "probability": p,
             "uncertainty_score": uncertainty,
-            "is_uncertain": uncertainty >= UNCERTAINTY_THRESHOLD,
-            "interval": [p, p],  # substitut tant qu'il n'y a pas de conformal
+            "is_uncertain": is_uncertain,
+            "interval": interval,
             "model_version": self.version,
         }
 
@@ -63,7 +78,7 @@ def _load_local(path: Path) -> SklearnPredictor:
     meta = _read_meta(path.parent)
     columns = meta.get("input_columns", DEFAULT_COLUMNS)
     version = meta.get("model_version", path.stem)
-    return SklearnPredictor(model, version, columns)
+    return SklearnPredictor(model, version, columns, conformal=meta.get("conformal"))
 
 
 def _load_mlflow(uri: str) -> SklearnPredictor:
