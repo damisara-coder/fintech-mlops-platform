@@ -2,20 +2,21 @@
 joblib.load (ou MLflow) puis predict_proba, comme demande par P2.
 
 MODEL_URI :
-  - vide                         -> DummyPredictor (repli)
-  - chemin vers un .joblib       -> modele local (ex. models/provisional/model.joblib)
-  - models:/fraud-model/1 ou     -> modele charge depuis MLflow
-    runs:/<run_id>/model
+  - vide                              -> DummyPredictor (repli)
+  - chemin vers un .joblib            -> modele local
+  - models:/fraud-model@production    -> alias du Registry MLflow (recommande)
+  - models:/fraud-model/1, runs:/<run_id>/model
 
-Incertitude :
-  - si meta.json contient un bloc "conformal" {"method": "lac", "alpha": 0.05, "qhat": ...},
-    la bande [min(qhat, 1-qhat), max(qhat, 1-qhat)] sert d'intervalle et
-    is_uncertain = True quand la probabilite est dans cette bande ;
-  - sinon : regle provisoire 1 - |2p - 1| >= UNCERTAINTY_THRESHOLD, interval = [p, p].
+Canary (optionnel) : CANARY_URI + CANARY_PERCENT (ex. 5) -> une part du trafic
+est servie par le second modele ; model_version dit lequel a repondu.
+
+Incertitude : bloc "conformal" de meta.json (qhat) -> bande de non-decision,
+sinon regle provisoire 1 - |2p - 1| >= UNCERTAINTY_THRESHOLD, interval = [p, p].
 """
 import json
 import logging
 import os
+import random
 from pathlib import Path
 
 import pandas as pd
@@ -40,7 +41,6 @@ class SklearnPredictor:
 
     def predict(self, req: PredictRequest) -> dict:
         feats = req.features.model_dump()
-        # DataFrame avec les noms exacts, dans l'ordre du modele (exige par P2)
         df = pd.DataFrame([[feats[c] for c in self.columns]], columns=self.columns)
         p = float(self.model.predict_proba(df)[:, 1][0])  # non arrondi
 
@@ -51,7 +51,6 @@ class SklearnPredictor:
             is_uncertain = lo <= p <= hi
             interval = [lo, hi]
         else:
-            # Regle provisoire (placeholder P2), remplacee par le conformal du champion
             is_uncertain = uncertainty >= UNCERTAINTY_THRESHOLD
             interval = [p, p]
         return {
@@ -62,6 +61,24 @@ class SklearnPredictor:
             "interval": interval,
             "model_version": self.version,
         }
+
+
+class CanaryPredictor:
+    """Envoie `percent` % des requetes au modele canary, le reste au modele stable."""
+
+    def __init__(self, stable, canary, percent: float, rng=random.random):
+        self.stable = stable
+        self.canary = canary
+        self.percent = percent
+        self.rng = rng
+
+    @property
+    def version(self) -> str:
+        return self.stable.version
+
+    def predict(self, req: PredictRequest) -> dict:
+        target = self.canary if self.rng() * 100 < self.percent else self.stable
+        return target.predict(req)
 
 
 def _read_meta(folder: Path) -> dict:
@@ -81,12 +98,57 @@ def _load_local(path: Path) -> SklearnPredictor:
     return SklearnPredictor(model, version, columns, conformal=meta.get("conformal"))
 
 
+def _resolve_mlflow(uri: str):
+    """Renvoie (libelle de version, run_id ou None) pour une URI MLflow."""
+    from mlflow import MlflowClient
+
+    client = MlflowClient()
+    if uri.startswith("models:/"):
+        rest = uri[len("models:/"):]
+        if "@" in rest:
+            name, alias = rest.split("@", 1)
+            mv = client.get_model_version_by_alias(name, alias)
+            return f"{name}-v{mv.version}", mv.run_id
+        name, _, ver = rest.partition("/")
+        if ver.isdigit():
+            mv = client.get_model_version(name, ver)
+            return f"{name}-v{mv.version}", mv.run_id
+        return os.getenv("MODEL_VERSION", uri), None
+    if uri.startswith("runs:/"):
+        return os.getenv("MODEL_VERSION", uri), uri.split("/")[1]
+    return os.getenv("MODEL_VERSION", uri), None
+
+
+def _download_meta(run_id: str | None) -> dict:
+    if not run_id:
+        return {}
+    try:
+        import mlflow.artifacts
+
+        path = mlflow.artifacts.download_artifacts(run_id=run_id, artifact_path="meta.json")
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except Exception:
+        log.warning("meta.json introuvable dans le run %s (colonnes par defaut)", run_id)
+        return {}
+
+
 def _load_mlflow(uri: str) -> SklearnPredictor:
+    import mlflow
     import mlflow.sklearn
 
+    mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
+    version, run_id = _resolve_mlflow(uri)
+    meta = _download_meta(run_id)
     model = mlflow.sklearn.load_model(uri)
-    version = os.getenv("MODEL_VERSION", uri)
-    return SklearnPredictor(model, version, DEFAULT_COLUMNS)
+    return SklearnPredictor(
+        model, version, meta.get("input_columns", DEFAULT_COLUMNS), conformal=meta.get("conformal")
+    )
+
+
+def _load(uri: str):
+    if uri.startswith(("models:/", "runs:/")):
+        return _load_mlflow(uri)
+    return _load_local(Path(uri))
 
 
 def load_predictor():
@@ -95,9 +157,13 @@ def load_predictor():
         log.warning("MODEL_URI vide : DummyPredictor utilise")
         return DummyPredictor()
     try:
-        if uri.startswith(("models:/", "runs:/")):
-            return _load_mlflow(uri)
-        return _load_local(Path(uri))
+        stable = _load(uri)
+        canary_uri = os.getenv("CANARY_URI", "").strip()
+        percent = float(os.getenv("CANARY_PERCENT", "0"))
+        if canary_uri and percent > 0:
+            log.info("Canary actif : %s a %s %%", canary_uri, percent)
+            return CanaryPredictor(stable, _load(canary_uri), percent)
+        return stable
     except Exception:
         log.exception("Echec du chargement de %s", uri)
         if os.getenv("MODEL_FALLBACK_DUMMY", "false").lower() == "true":

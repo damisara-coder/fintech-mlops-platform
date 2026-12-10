@@ -40,10 +40,18 @@ def health(request: Request):
     return JSONResponse(status_code=200 if loaded else 503, content=body)
 
 
-
 @app.get("/metrics")
 def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+@app.post("/admin/reload")
+def reload_model(request: Request):
+    """Recharge le modèle (relit l'alias MLflow). Désactivé sauf ENABLE_ADMIN=true."""
+    if os.getenv("ENABLE_ADMIN", "false").lower() != "true":
+        raise HTTPException(status_code=404, detail="not found")
+    request.app.state.predictor = load_predictor()
+    return {"status": "reloaded", "model_version": request.app.state.predictor.version}
 
 
 @app.post("/predict", response_model=PredictResponse)
