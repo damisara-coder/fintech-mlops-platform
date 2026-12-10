@@ -176,3 +176,112 @@ Requête :
 
 \- Très peu de transactions sont envoyées en revue (\~0,05 %, cible \~1,7 %).
 
+
+
+
+\## Registry MLflow par alias (P3.6)
+
+
+
+Les stades Staging/Production sont dépréciés dans MLflow 2.16 : on utilise des \*\*alias\*\*
+
+(`production`, `staging`) posés sur une version de modèle.
+
+
+
+| Commande | Rôle |
+
+|---|---|
+
+| `python scripts/registry.py demo` | crée 2 versions jouets (`fraud-model-demo`), alias production et staging |
+
+| `python scripts/registry.py list --name fraud-model-demo` | versions et alias |
+
+| `python scripts/registry.py alias --alias production --version 2` | promotion ou retour arrière |
+
+
+
+Servir un alias : `MODEL\_URI=models:/fraud-model-demo@production` (remplacer par `fraud-model` pour le vrai modèle).
+
+`model\_version` renvoyé par `/predict` et `/health` est alors de la forme `<nom>-v<numéro>`.
+
+
+
+\### Rechargement à chaud
+
+
+
+`POST /admin/reload` relit l'alias et remplace le modèle sans redémarrer l'API.
+
+Désactivé par défaut (404) : `ENABLE\_ADMIN=true` pour l'activer. Il n'est pas authentifié,
+
+à garder en réseau interne.
+
+
+
+Retour arrière : `python scripts/registry.py alias --alias production --version <ancienne>`
+
+puis `POST /admin/reload`.
+
+
+
+\### Canary
+
+
+
+`CANARY\_URI=models:/fraud-model@staging` et `CANARY\_PERCENT=5` : 5 % des requêtes sont servies
+
+par le modèle canary. `model\_version` indique quel modèle a répondu. Le tirage est aléatoire
+
+à chaque requête (pas de collage par transaction). Validé en local : 50 % donne 19/21 sur 40 requêtes.
+
+
+
+\## Incertitude (P3.5)
+
+
+
+\- Sans bloc `conformal` dans `meta.json` : règle provisoire `1 - |2p - 1| >= UNCERTAINTY\_THRESHOLD`,
+
+&#x20; `interval = \[p, p]`.
+
+\- Avec `"conformal": {"method": "lac", "alpha": 0.05, "qhat": ...}` : bande de non-décision
+
+&#x20; `\[min(qhat, 1-qhat), max(qhat, 1-qhat)]` ; `is\_uncertain` quand la probabilité y tombe.
+
+&#x20; Méthode et emplacement de `qhat` à confirmer avec P2 (P2.6 et P2.7).
+
+
+
+\## Résultats de la validation statistique (P2.5) dans MLflow
+
+
+
+`python scripts/log\_stat\_validation.py` enregistre dans `fraud-benchmark` un run par modèle
+
+(10 folds x 5 graines) et un run de synthèse (Wilcoxon corrigé par Holm, figures).
+
+Champion désigné par la règle de décision de P2 : \*\*XGBoost 3.2.0\*\* (Brier significativement
+
+meilleur que Random Forest). Limites : plis non indépendants (IC légèrement optimistes),
+
+hyperparamètres par défaut, validation sur le lot d'entraînement uniquement.
+
+
+
+\## Variables d'environnement supplémentaires
+
+
+
+| Variable | Défaut | Rôle |
+
+|---|---|---|
+
+| `MLFLOW\_TRACKING\_URI` | `http://127.0.0.1:5000` | serveur MLflow pour le chargement par alias |
+
+| `CANARY\_URI` | vide | modèle canary |
+
+| `CANARY\_PERCENT` | 0 | part du trafic envoyée au canary |
+
+| `ENABLE\_ADMIN` | false | active `POST /admin/reload` |
+
