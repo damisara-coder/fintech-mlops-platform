@@ -1,0 +1,327 @@
+{
+  "note": "Entrees = probabilite BRUTE du modele ; sorties attendues = apply(p, params). Tolerance 1e-9.",
+  "cases": [
+    {
+      "input_probability": 0.0,
+      "expected": {
+        "prediction": 0,
+        "probability": 1.159512816561712e-09,
+        "uncertainty_score": 0.0,
+        "is_uncertain": false,
+        "interval": [
+          0.0,
+          0.01348630510670253
+        ],
+        "decision": "APPROVED"
+      }
+    },
+    {
+      "input_probability": 1e-09,
+      "expected": {
+        "prediction": 0,
+        "probability": 1.9653021152361591e-07,
+        "uncertainty_score": 0.0,
+        "is_uncertain": false,
+        "interval": [
+          0.0,
+          0.01348630510670253
+        ],
+        "decision": "APPROVED"
+      }
+    },
+    {
+      "input_probability": 1e-06,
+      "expected": {
+        "prediction": 0,
+        "probability": 3.330957684500914e-05,
+        "uncertainty_score": 0.023790581161087287,
+        "is_uncertain": false,
+        "interval": [
+          3.0462741169460123e-05,
+          0.00040495998375288046
+        ],
+        "decision": "APPROVED"
+      }
+    },
+    {
+      "input_probability": 0.0001,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.00101923710320391,
+        "uncertainty_score": 0.2976813884806331,
+        "is_uncertain": false,
+        "interval": [
+          0.0003754890247774415,
+          0.004977621903013393
+        ],
+        "decision": "APPROVED"
+      }
+    },
+    {
+      "input_probability": 0.012605261129110359,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.036109773428759304,
+        "uncertainty_score": 0.672169238850325,
+        "is_uncertain": true,
+        "interval": [
+          0.0190732684546909,
+          0.15107214318166143
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.012617879008118478,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.0361359885593431,
+        "uncertainty_score": 0.6722897650975121,
+        "is_uncertain": true,
+        "interval": [
+          0.0190732684546909,
+          0.15107214318166143
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.012630496887126596,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.03616219611322014,
+        "uncertainty_score": 0.6724101724173557,
+        "is_uncertain": true,
+        "interval": [
+          0.0190732684546909,
+          0.15107214318166143
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.44051455024481245,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.44481462205109495,
+        "uncertainty_score": 0.8375465126094094,
+        "is_uncertain": true,
+        "interval": [
+          0.44481462205109495,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.8675428102600249,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.79453713097918,
+        "uncertainty_score": 0.5855603587679292,
+        "is_uncertain": true,
+        "interval": [
+          0.6706206664021658,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.8684112214815064,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.7954548600916151,
+        "uncertainty_score": 0.584658950678232,
+        "is_uncertain": true,
+        "interval": [
+          0.6706206664021658,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.8692796327029878,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.7963746681192702,
+        "uncertainty_score": 0.583752480995313,
+        "is_uncertain": true,
+        "interval": [
+          0.6706206664021658,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.3,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.3376943537200251,
+        "uncertainty_score": 0.9098927337572529,
+        "is_uncertain": true,
+        "interval": [
+          0.3376943537200251,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.5,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.4890017293468056,
+        "uncertainty_score": 0.809109441664053,
+        "is_uncertain": true,
+        "interval": [
+          0.4890017293468056,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.5001,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.48907599876607655,
+        "uncertainty_score": 0.8090618629797914,
+        "is_uncertain": true,
+        "interval": [
+          0.48907599876607655,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.7,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.6423516337383948,
+        "uncertainty_score": 0.7083261495708532,
+        "is_uncertain": true,
+        "interval": [
+          0.6423516337383948,
+          0.8300881100255454
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.8999,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.8303098923600489,
+        "uncertainty_score": 0.5478889134177751,
+        "is_uncertain": true,
+        "interval": [
+          0.6706206664021658,
+          0.8303098923600489
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.9,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.830426133990592,
+        "uncertainty_score": 0.547756809107142,
+        "is_uncertain": true,
+        "interval": [
+          0.6706206664021658,
+          0.830426133990592
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.95,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.8950944652961469,
+        "uncertainty_score": 0.4794390575207066,
+        "is_uncertain": false,
+        "interval": [
+          0.6706206664021658,
+          0.8950944652961469
+        ],
+        "decision": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "input_probability": 0.999,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.9938679353262464,
+        "uncertainty_score": 0.24378684520294064,
+        "is_uncertain": false,
+        "interval": [
+          0.6706206664021658,
+          0.9938679353262464
+        ],
+        "decision": "BLOCKED"
+      }
+    },
+    {
+      "input_probability": 1.0,
+      "expected": {
+        "prediction": 1,
+        "probability": 0.9999999987338462,
+        "uncertainty_score": 0.0,
+        "is_uncertain": false,
+        "interval": [
+          0.6706206664021658,
+          0.9999999987338462
+        ],
+        "decision": "BLOCKED"
+      }
+    },
+    {
+      "input_probability": 6.144174602214718e-06,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.00012835073172468768,
+        "uncertainty_score": 0.13176502476150126,
+        "is_uncertain": false,
+        "interval": [
+          6.13250555058911e-05,
+          0.0008150269514872693
+        ],
+        "decision": "APPROVED"
+      }
+    },
+    {
+      "input_probability": 1.670142184809518e-05,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.0002697987784969092,
+        "uncertainty_score": 0.19123837929537396,
+        "is_uncertain": false,
+        "interval": [
+          6.13250555058911e-05,
+          0.0008150269514872693
+        ],
+        "decision": "APPROVED"
+      }
+    },
+    {
+      "input_probability": 4.5397868702434395e-05,
+      "expected": {
+        "prediction": 0,
+        "probability": 0.0005670402759492149,
+        "uncertainty_score": 0.2507117338292466,
+        "is_uncertain": false,
+        "interval": [
+          0.00014852925585437133,
+          0.0019725946570968702
+        ],
+        "decision": "APPROVED"
+      }
+    }
+  ]
+}
