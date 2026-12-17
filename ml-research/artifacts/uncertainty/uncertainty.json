@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0.0",
+  "task": "T4 - incertitude (P2.6)",
+  "generated_at": "2026-12-13T11:02:31+00:00",
+  "model": {
+    "champion": "gb",
+    "name": "XGBoost",
+    "source": "artifacts/stat_validation.json",
+    "file": "artifacts/uncertainty/champion_model.joblib",
+    "trained_on": "lot d'entrainement (60 %), seed 42",
+    "note": "P2.7 doit livrer CE modele exact : les seuils dependent de ses scores. Reentrainer = refaire P2.6."
+  },
+  "decision_rule": [
+    "1. Les probabilités sont calibrées (Platt ou isotonique) SEULEMENT si le Brier s'améliore de façon significative (Wilcoxon apparié, p < 0,05) en validation croisée sur le lot de calibration ; sinon on garde les probabilités brutes du champion.",
+    "2. Le conformal est à classe conditionnelle : un seuil pour les légitimes (alpha_legit) et un pour les fraudes (alpha_fraude). Un alpha unique est inadapté à 0,17 % de fraudes (démontré dans le notebook).",
+    "3. Contrainte de budget : taux de revue humaine <= 1.7% du volume (cible du cadrage), avec alpha_fraude <= 0.3 (couverture des fraudes >= 70%).",
+    "4. Parmi les couples (alpha_legit, alpha_fraude) respectant la contrainte, on retient celui qui réduit le plus les erreurs des décisions automatiques (validation croisée répétée sur le lot de calibration), puis, à égalité, celui qui envoie le moins de transactions en revue.",
+    "5. Le lot de TEST n'est utilisé qu'UNE fois, à la fin, pour valider. Aucun réglage après l'avoir regardé."
+  ],
+  "calibration": {
+    "method": "platt",
+    "comparison": [
+      {
+        "méthode": "platt",
+        "Brier moyen": 0.0003362157089287198,
+        "Brier sans calibration": 0.0003455913081234152,
+        "amélioration moyenne": 9.375599194695515e-06,
+        "plis améliorés": "21/25",
+        "p (Wilcoxon)": 8.803606033325195e-05,
+        "adoptée": true
+      },
+      {
+        "méthode": "isotonic",
+        "Brier moyen": 0.00032794329481582803,
+        "Brier sans calibration": 0.0003455913081234152,
+        "amélioration moyenne": 1.764801330758726e-05,
+        "plis améliorés": "15/25",
+        "p (Wilcoxon)": 0.10139739513397217,
+        "adoptée": false
+      }
+    ]
+  },
+  "conformal": {
+    "type": "split conformal, classe conditionnelle (Mondrian), score LAC",
+    "engine": "MAPIE 1.6 (verifie) + numpy identique",
+    "alpha_legit": 0.002,
+    "alpha_fraud": 0.25,
+    "t_legit": 0.012617879008118478,
+    "t_fraud": 0.8684112214815064,
+    "n_cal_legit": 56651,
+    "n_cal_fraud": 94,
+    "rule": "legit_plausible = s <= t_legit ; fraud_plausible = s >= t_fraud ; is_uncertain = (legit_plausible == fraud_plausible)"
+  },
+  "params": {
+    "calibration": {
+      "method": "platt",
+      "coef": 0.7430512842242557,
+      "intercept": -0.044000179992500235
+    },
+    "t_legit": 0.012617879008118478,
+    "t_fraud": 0.8684112214815064,
+    "zone": {
+      "z_lo": -4.359942341431816,
+      "z_hi": 1.88698361430064
+    },
+    "interval_bins": {
+      "upper_edges": [
+        6.144174602214718e-06,
+        1.670142184809518e-05,
+        4.5397868702434395e-05,
+        0.00012339457598623172,
+        0.0003353501304664781,
+        0.0009110511944006454,
+        0.0024726231566347743,
+        0.0066928509242848554,
+        0.01798620996209156,
+        0.04742587317756678
+      ],
+      "lo": [
+        0.0,
+        0.0,
+        3.0462741169460123e-05,
+        9.892724569820463e-06,
+        6.13250555058911e-05,
+        0.00014852925585437133,
+        0.0003754890247774415,
+        0.0,
+        1.734723475976807e-18,
+        0.0190732684546909,
+        0.6706206664021658
+      ],
+      "hi": [
+        0.01348630510670253,
+        0.000669378802021049,
+        0.00040495998375288046,
+        0.00031739944878188655,
+        0.0008150269514872693,
+        0.0019725946570968702,
+        0.004977621903013393,
+        0.008158709792284944,
+        0.024492623631394532,
+        0.15107214318166143,
+        0.8300881100255454
+      ]
+    },
+    "decision_rule": {
+      "approve_if_p_le": 0.5,
+      "block_if_p_ge": 0.9
+    }
+  },
+  "expected_performance": {
+    "calibration_cv": {
+      "review_rate": 0.0022557053484888534,
+      "review_rate_lo": 0.002224425059476606,
+      "review_rate_hi": 0.0022869856375011014,
+      "reduction": 0.5454545454545454,
+      "reduction_lo": 0.5454545454545454,
+      "reduction_hi": 0.5454545454545454,
+      "auto_error_rate": 0.00017662539527646314,
+      "fraud_approved_share": 0.09574468085106383
+    },
+    "test_one_shot": {
+      "n": 56746,
+      "n_fraud": 95,
+      "review": 123,
+      "base_err": 29,
+      "base_err_in_review": 13,
+      "auto_n": 56623,
+      "auto_err": 16,
+      "fraud_review": 20,
+      "fraud_blocked": 60,
+      "fraud_approved": 15,
+      "legit_blocked": 1,
+      "review_rate": 0.0021675536601698797,
+      "baseline_errors": 29,
+      "errors_captured": 0.4482758620689655,
+      "auto_error_rate": 0.0002825706868233757,
+      "baseline_error_rate": 0.0005110492369506221,
+      "reduction": 0.4482758620689655,
+      "fraud_recall_auto": 0.631578947368421,
+      "fraud_review_share": 0.21052631578947367,
+      "fraud_approved_share": 0.15789473684210525,
+      "coverage": [
+        {
+          "classe": "légitimes",
+          "n": 56651,
+          "couverture observée": 0.9981641983371874,
+          "IC95 bas": 0.9977760513290055,
+          "IC95 haut": 0.9984997782507395,
+          "couverture visée (>=)": 0.998,
+          "couverture attendue": 0.998005366094754,
+          "p (couverture trop basse)": 0.7299984558806678,
+          "garantie respectée": true
+        },
+        {
+          "classe": "fraudes",
+          "n": 95,
+          "couverture observée": 0.631578947368421,
+          "IC95 bas": 0.5264292650496066,
+          "IC95 haut": 0.7282852183876165,
+          "couverture visée (>=)": 0.75,
+          "couverture attendue": 0.7578947368421053,
+          "p (couverture trop basse)": 0.031592807948592545,
+          "garantie respectée": false
+        }
+      ],
+      "auc_uncertainty_vs_errors": [
+        0.8950095847927368,
+        0.8229068110698428,
+        0.9558900724893649
+      ],
+      "review_rate_ci95": [
+        0.001801763107062131,
+        0.0025856569361451588
+      ],
+      "errors_captured_ci95": [
+        0.26445530370670495,
+        0.6430612891960847
+      ]
+    }
+  },
+  "variant_conformal_rule": {
+    "calibration_cv_review_rate": 0.0021869768261520836,
+    "calibration_cv_reduction": 0.5272727272727272
+  },
+  "golden_cases_file": "artifacts/uncertainty/golden_cases.json",
+  "limits": [
+    "Seulement 22 erreurs de reference sur le lot de calibration et 29 sur le lot de test : tous les pourcentages ont de larges intervalles de confiance.",
+    "Le modele ne voit pas une partie des fraudes (score proche de 0) : aucune abstention ne peut les rattraper.",
+    "La garantie de couverture suppose l'echangeabilite entre lot de calibration et donnees de production (derive possible : voir alerte de derive, R6).",
+    "Choix de alpha fait sur le lot de calibration (grille de 64 couples) : legere optimisme, d'ou la validation unique sur le lot de test.",
+    "L'intervalle du contrat est un IC de frequence reelle par tranche de score, pas un intervalle conforme de la probabilite."
+  ],
+  "versions": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.3",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1",
+    "mapie": "1.6.0"
+  }
+}

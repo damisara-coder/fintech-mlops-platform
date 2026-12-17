@@ -1,0 +1,284 @@
+{
+  "model_version": "fraud-xgboost-1.0.0",
+  "status": "champion (désigné en P2.5, incertitude P2.6, package P2.7)",
+  "model_type": "XGBoost (réglages par défaut) dans un sklearn Pipeline : log1p(Amount) + StandardScaler + classifieur",
+  "trained_on": "lot d'entraînement (60 %), graine 42, sans rééquilibrage",
+  "input_columns": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "how_to_predict": "p_raw = pipeline.predict_proba(DataFrame avec input_columns)[:, 1] ; puis uncertainty_reference.apply(p_raw, params) (params = uncertainty.json -> clé 'params') donne probability (calibrée), uncertainty_score, is_uncertain, interval, decision.",
+  "metrics_on_calibration_set": {
+    "pr_auc": 0.8868,
+    "roc_auc": 0.9789,
+    "mcc_seuil_0.5": 0.8757
+  },
+  "metrics_on_test_set": {
+    "raw_probabilities": {
+      "pr_auc": {
+        "value": 0.8241319381615786,
+        "ci_low": 0.7473907168679801,
+        "ci_high": 0.891241592042705
+      },
+      "roc_auc": {
+        "value": 0.9684837634677328,
+        "ci_low": 0.9437988621931699,
+        "ci_high": 0.9893272776343428
+      },
+      "f1": {
+        "value": 0.8242424242424242,
+        "ci_low": 0.7450980392156863,
+        "ci_high": 0.8823529411764706
+      },
+      "mcc": {
+        "value": 0.8336444512019483,
+        "ci_low": 0.7676168543792538,
+        "ci_high": 0.8883665165603628
+      },
+      "precision": {
+        "value": 0.9714285714285714,
+        "ci_low": 0.9290492957746479,
+        "ci_high": 1.0
+      },
+      "recall": {
+        "value": 0.7157894736842105,
+        "ci_low": 0.6105263157894737,
+        "ci_high": 0.8
+      },
+      "brier": {
+        "value": 0.000470220318045866,
+        "ci_low": 0.00033297288515100415,
+        "ci_high": 0.0006449099958186624
+      }
+    },
+    "calibrated_probabilities": {
+      "pr_auc": {
+        "value": 0.8241319381615786,
+        "ci_low": 0.7473907168679801,
+        "ci_high": 0.891241592042705
+      },
+      "roc_auc": {
+        "value": 0.9684837634677328,
+        "ci_low": 0.9437988621931699,
+        "ci_high": 0.9893272776343428
+      },
+      "f1": {
+        "value": 0.8242424242424242,
+        "ci_low": 0.7450980392156863,
+        "ci_high": 0.8823529411764706
+      },
+      "mcc": {
+        "value": 0.8336444512019483,
+        "ci_low": 0.7676168543792538,
+        "ci_high": 0.8883665165603628
+      },
+      "precision": {
+        "value": 0.9714285714285714,
+        "ci_low": 0.9290492957746479,
+        "ci_high": 1.0
+      },
+      "recall": {
+        "value": 0.7157894736842105,
+        "ci_low": 0.6105263157894737,
+        "ci_high": 0.8
+      },
+      "brier": {
+        "value": 0.00046210359092850335,
+        "ci_low": 0.00033063028651646366,
+        "ci_high": 0.0006341605256569623
+      }
+    },
+    "confusion_at_0.5_calibrated": {
+      "tn": 56649,
+      "fp": 2,
+      "fn": 27,
+      "tp": 68
+    },
+    "n_test": 56746,
+    "n_frauds_test": 95
+  },
+  "latency_single_row": {
+    "median_ms": 17.91,
+    "p95_ms": 21.65
+  },
+  "latency_with_uncertainty": {
+    "median_ms": 17.97,
+    "p95_ms": 21.71
+  },
+  "uncertainty": {
+    "type": "calibration Platt + conformal à classe conditionnelle (MAPIE, vérifié)",
+    "file": "uncertainty.json",
+    "alpha_legit": 0.002,
+    "alpha_fraud": 0.25,
+    "expected_performance": {
+      "n": 56746,
+      "n_fraud": 95,
+      "review": 123,
+      "base_err": 29,
+      "base_err_in_review": 13,
+      "auto_n": 56623,
+      "auto_err": 16,
+      "fraud_review": 20,
+      "fraud_blocked": 60,
+      "fraud_approved": 15,
+      "legit_blocked": 1,
+      "review_rate": 0.0021675536601698797,
+      "baseline_errors": 29,
+      "errors_captured": 0.4482758620689655,
+      "auto_error_rate": 0.0002825706868233757,
+      "baseline_error_rate": 0.0005110492369506221,
+      "reduction": 0.4482758620689655,
+      "fraud_recall_auto": 0.631578947368421,
+      "fraud_review_share": 0.21052631578947367,
+      "fraud_approved_share": 0.15789473684210525,
+      "coverage": [
+        {
+          "classe": "légitimes",
+          "n": 56651,
+          "couverture observée": 0.9981641983371874,
+          "IC95 bas": 0.9977760513290055,
+          "IC95 haut": 0.9984997782507395,
+          "couverture visée (>=)": 0.998,
+          "couverture attendue": 0.998005366094754,
+          "p (couverture trop basse)": 0.7299984558806678,
+          "garantie respectée": true
+        },
+        {
+          "classe": "fraudes",
+          "n": 95,
+          "couverture observée": 0.631578947368421,
+          "IC95 bas": 0.5264292650496066,
+          "IC95 haut": 0.7282852183876165,
+          "couverture visée (>=)": 0.75,
+          "couverture attendue": 0.7578947368421053,
+          "p (couverture trop basse)": 0.031592807948592545,
+          "garantie respectée": false
+        }
+      ],
+      "auc_uncertainty_vs_errors": [
+        0.8950095847927368,
+        0.8229068110698428,
+        0.9558900724893649
+      ],
+      "review_rate_ci95": [
+        0.001801763107062131,
+        0.0025856569361451588
+      ],
+      "errors_captured_ci95": [
+        0.26445530370670495,
+        0.6430612891960847
+      ]
+    },
+    "note": "Les seuils dépendent de CE modèle : ne pas le remplacer sans refaire P2.6."
+  },
+  "statistical_evidence": {
+    "source": "artifacts/stat_validation.json",
+    "primary_metric": "pr_auc",
+    "friedman": {
+      "chi2": 107.63200000000006,
+      "df": 4,
+      "p": 2.327638345687758e-22,
+      "N": 50,
+      "k": 5,
+      "kendall_w": 0.5381600000000003,
+      "iman_davenport_F": 57.097349731508814,
+      "iman_davenport_p": 7.087065328747002e-32
+    },
+    "decision_steps": [
+      "Friedman significatif (p < 0.001). Meilleur rang moyen : XGBoost. Candidats = [XGBoost, Random Forest].",
+      "Filtre latence p95 < 120 ms : candidats restants = [XGBoost, Random Forest].",
+      "Brier : XGBoost est le meilleur et [Random Forest] sont significativement moins bons -> restent [XGBoost].",
+      "Un seul candidat : XGBoost."
+    ],
+    "versus_others": [
+      {
+        "model": "logreg",
+        "name": "Régression logistique",
+        "mean_diff_pr_auc": 0.09726254811627845,
+        "ci95": [
+          0.08043983624243299,
+          0.11538908909288996
+        ],
+        "p_holm": 1.7763568394002505e-13,
+        "significant": true,
+        "cohen_dz": 1.5086450295672929,
+        "significant_nadeau_bengio": true
+      },
+      {
+        "model": "rf",
+        "name": "Random Forest",
+        "mean_diff_pr_auc": 0.006989397737243081,
+        "ci95": [
+          -0.0018867737943253852,
+          0.01589521142641189
+        ],
+        "p_holm": 0.2796122543271675,
+        "significant": false,
+        "cohen_dz": 0.21985648667555122,
+        "significant_nadeau_bengio": false
+      },
+      {
+        "model": "svm",
+        "name": "SVM (RBF)",
+        "mean_diff_pr_auc": 0.08162855131916429,
+        "ci95": [
+          0.06726362612579505,
+          0.09604423823869815
+        ],
+        "p_holm": 2.190247982980509e-12,
+        "significant": true,
+        "cohen_dz": 1.5727250173130691,
+        "significant_nadeau_bengio": true
+      },
+      {
+        "model": "mlp",
+        "name": "MLP",
+        "mean_diff_pr_auc": 0.030154422375955586,
+        "ci95": [
+          0.014858730589932242,
+          0.047058728760906
+        ],
+        "p_holm": 0.002117950747077657,
+        "significant": true,
+        "cohen_dz": 0.5107423739699068,
+        "significant_nadeau_bengio": false
+      }
+    ]
+  },
+  "versions": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0",
+    "numpy": "2.4.3",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1",
+    "joblib": "1.6.0"
+  }
+}

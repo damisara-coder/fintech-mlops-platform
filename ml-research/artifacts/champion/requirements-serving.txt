@@ -1,0 +1,9 @@
+# Versions avec lesquelles le modèle a été produit ET vérifié (P2.7).
+# Le serving doit installer EXACTEMENT celles-ci pour lire model.joblib.
+# Contrôle : python verify_package.py
+scikit-learn==1.9.1
+xgboost==3.2.0
+numpy==2.4.3
+pandas==2.3.3
+scipy==1.17.1
+joblib==1.6.0
