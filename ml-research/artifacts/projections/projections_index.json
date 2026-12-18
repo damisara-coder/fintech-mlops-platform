@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "model_version": "fraud-xgboost-1.0.0",
+  "seed": 42,
+  "files": [
+    {
+      "file": "projection_pca_2d.json",
+      "method": "PCA",
+      "dimensions": 2,
+      "bytes": 845588
+    },
+    {
+      "file": "projection_pca_3d.json",
+      "method": "PCA",
+      "dimensions": 3,
+      "bytes": 938154
+    },
+    {
+      "file": "projection_tsne_2d.json",
+      "method": "t-SNE",
+      "dimensions": 2,
+      "bytes": 862190
+    },
+    {
+      "file": "projection_tsne_3d.json",
+      "method": "t-SNE",
+      "dimensions": 3,
+      "bytes": 951272
+    },
+    {
+      "file": "projection_umap_2d.json",
+      "method": "UMAP",
+      "dimensions": 2,
+      "bytes": 848993
+    },
+    {
+      "file": "projection_umap_3d.json",
+      "method": "UMAP",
+      "dimensions": 3,
+      "bytes": 936842
+    }
+  ],
+  "sampling": {
+    "source": "lot de test",
+    "n_total": 8000,
+    "n_frauds": 95,
+    "n_uncertain": 123,
+    "share_frauds_in_sample": 0.011875,
+    "share_frauds_in_population": 0.0016741268107003137,
+    "note": "Echantillon ENRICHI : toutes les fraudes et tous les cas envoyes en revue + legitimes tirees au hasard. Proportions non representatives."
+  },
+  "label_semantics": {
+    "legitimate": "approuvée automatiquement par le service",
+    "fraud": "bloquée automatiquement",
+    "uncertain": "envoyée en revue humaine (incertaine ou zone grise)"
+  },
+  "fields": {
+    "tx_id": "TX-<numéro de ligne du jeu de données>",
+    "x/y/z": "coordonnées",
+    "label": "décision du service (3 valeurs du contrat)",
+    "true_class": "vraie classe : 0 légitime, 1 fraude",
+    "p": "probabilité calibrée de fraude",
+    "u": "uncertainty_score (0 à 1 ; > 0,5 = incertain)"
+  },
+  "quality": [
+    {
+      "projection": "PCA 2D",
+      "trustworthiness (k=10)": 0.6201474930713026,
+      "variance expliquée": 0.2812515257239524
+    },
+    {
+      "projection": "PCA 3D",
+      "trustworthiness (k=10)": 0.6507310909549004,
+      "variance expliquée": 0.3298221997733134
+    },
+    {
+      "projection": "t-SNE 2D",
+      "trustworthiness (k=10)": 0.9348852355757118,
+      "variance expliquée": NaN
+    },
+    {
+      "projection": "t-SNE 3D",
+      "trustworthiness (k=10)": 0.9464522801713278,
+      "variance expliquée": NaN
+    },
+    {
+      "projection": "UMAP 2D",
+      "trustworthiness (k=10)": 0.9185990929705216,
+      "variance expliquée": NaN
+    },
+    {
+      "projection": "UMAP 3D",
+      "trustworthiness (k=10)": 0.9352815822625347,
+      "variance expliquée": NaN
+    }
+  ],
+  "neighbour_fraud_share": [
+    {
+      "group": "légitimes approuvées",
+      "espace d'origine": 0.0015436441942774295,
+      "PCA 2D": 0.002532941025969042,
+      "t-SNE 2D": 0.002302673659971856,
+      "UMAP 2D": 0.0025414694469319005
+    },
+    {
+      "group": "incertaines (revue)",
+      "espace d'origine": 0.1831978319783198,
+      "PCA 2D": 0.1712737127371274,
+      "t-SNE 2D": 0.1799457994579946,
+      "UMAP 2D": 0.1962059620596206
+    },
+    {
+      "group": "fraudes bloquées",
+      "espace d'origine": 0.8033333333333332,
+      "PCA 2D": 0.9000000000000001,
+      "t-SNE 2D": 0.8333333333333334,
+      "UMAP 2D": 0.8322222222222223
+    }
+  ],
+  "caveats": [
+    "Méthodes non supervisées : visualisation uniquement.",
+    "Distances, tailles et formes des amas (t-SNE, UMAP) non interprétables.",
+    "Echantillon enrichi en cas rares.",
+    "UMAP et t-SNE dépendent de la graine et des réglages."
+  ],
+  "versions": {
+    "python": "3.11.9",
+    "scikit-learn": "1.9.1",
+    "umap-learn": "0.6.0",
+    "numpy": "2.4.3"
+  }
+}

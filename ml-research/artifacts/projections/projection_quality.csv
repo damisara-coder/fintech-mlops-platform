@@ -1,0 +1,7 @@
+projection,trustworthiness (k=10),variance expliquée
+PCA 2D,0.6201,0.2813
+PCA 3D,0.6507,0.3298
+t-SNE 2D,0.9349,
+t-SNE 3D,0.9465,
+UMAP 2D,0.9186,
+UMAP 3D,0.9353,
