@@ -19,9 +19,21 @@ LATENCY = Histogram(
 )
 
 
+def _warm_up(predictor):
+    """Requête à vide pour payer le coût d'initialisation (XGBoost) avant la première
+    vraie requête. N'incrémente pas les métriques Prometheus."""
+    try:
+        feats = {f"V{i}": 0.0 for i in range(1, 29)}
+        feats["Amount"] = 0.0
+        predictor.predict(PredictRequest(tx_id="warmup", features=feats))
+    except Exception:
+        pass
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.predictor = load_predictor()  # chargement unique
+    _warm_up(app.state.predictor)
     yield
 
 
@@ -50,8 +62,10 @@ def reload_model(request: Request):
     """Recharge le modèle (relit l'alias MLflow). Désactivé sauf ENABLE_ADMIN=true."""
     if os.getenv("ENABLE_ADMIN", "false").lower() != "true":
         raise HTTPException(status_code=404, detail="not found")
-    request.app.state.predictor = load_predictor()
-    return {"status": "reloaded", "model_version": request.app.state.predictor.version}
+    predictor = load_predictor()
+    _warm_up(predictor)
+    request.app.state.predictor = predictor
+    return {"status": "reloaded", "model_version": predictor.version}
 
 
 @app.post("/predict", response_model=PredictResponse)
