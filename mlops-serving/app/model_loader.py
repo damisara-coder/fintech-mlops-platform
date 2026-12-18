@@ -3,15 +3,19 @@ joblib.load (ou MLflow) puis predict_proba, comme demande par P2.
 
 MODEL_URI :
   - vide                              -> DummyPredictor (repli)
-  - chemin vers un .joblib            -> modele local
-  - models:/fraud-model@production    -> alias du Registry MLflow (recommande)
+  - chemin vers un .joblib            -> modele local ; meta.json et uncertainty.json
+                                         sont lus dans le meme dossier
+  - models:/fraud-model@production    -> alias du Registry MLflow (meta.json et
+                                         uncertainty.json lus dans les artefacts du run)
   - models:/fraud-model/1, runs:/<run_id>/model
 
-Canary (optionnel) : CANARY_URI + CANARY_PERCENT (ex. 5) -> une part du trafic
-est servie par le second modele ; model_version dit lequel a repondu.
+Canary (optionnel) : CANARY_URI + CANARY_PERCENT.
 
-Incertitude : bloc "conformal" de meta.json (qhat) -> bande de non-decision,
-sinon regle provisoire 1 - |2p - 1| >= UNCERTAINTY_THRESHOLD, interval = [p, p].
+Incertitude :
+  - avec uncertainty.json (cle "params") : apply(p_raw, params) de P2 (probabilite calibree,
+    uncertainty_score, is_uncertain, interval) ; la cle "decision" n'est pas renvoyee,
+    la decision reste celle du risk-service ;
+  - sans : regle provisoire 1 - |2p - 1| >= UNCERTAINTY_THRESHOLD, interval = [p, p].
 """
 import json
 import logging
@@ -23,6 +27,7 @@ import pandas as pd
 
 from .predictor import DummyPredictor
 from .schemas import PredictRequest
+from .uncertainty import apply as apply_uncertainty
 
 log = logging.getLogger("model_loader")
 
@@ -33,32 +38,31 @@ UNCERTAINTY_THRESHOLD = float(os.getenv("UNCERTAINTY_THRESHOLD", "0.6"))
 class SklearnPredictor:
     """Enveloppe un Pipeline sklearn / XGBoost (ou tout objet avec predict_proba)."""
 
-    def __init__(self, model, version: str, columns: list[str], conformal: dict | None = None):
+    def __init__(self, model, version: str, columns: list[str], uncertainty_params: dict | None = None):
         self.model = model
         self.version = version
         self.columns = columns
-        self.conformal = conformal
+        self.uncertainty_params = uncertainty_params
 
     def predict(self, req: PredictRequest) -> dict:
         feats = req.features.model_dump()
+        # DataFrame avec les noms exacts, dans l'ordre du modele (exige par P2)
         df = pd.DataFrame([[feats[c] for c in self.columns]], columns=self.columns)
-        p = float(self.model.predict_proba(df)[:, 1][0])  # non arrondi
+        p_raw = float(self.model.predict_proba(df)[:, 1][0])  # sortie brute, non arrondie
 
-        uncertainty = 1 - abs(2 * p - 1)
-        if self.conformal:
-            qhat = float(self.conformal["qhat"])
-            lo, hi = min(qhat, 1 - qhat), max(qhat, 1 - qhat)
-            is_uncertain = lo <= p <= hi
-            interval = [lo, hi]
-        else:
-            is_uncertain = uncertainty >= UNCERTAINTY_THRESHOLD
-            interval = [p, p]
+        if self.uncertainty_params:
+            out = apply_uncertainty(p_raw, self.uncertainty_params)
+            out.pop("decision", None)  # la decision appartient au risk-service
+            out["model_version"] = self.version
+            return out
+
+        uncertainty = 1 - abs(2 * p_raw - 1)
         return {
-            "prediction": int(p >= 0.5),
-            "probability": p,
+            "prediction": int(p_raw >= 0.5),
+            "probability": p_raw,
             "uncertainty_score": uncertainty,
-            "is_uncertain": is_uncertain,
-            "interval": interval,
+            "is_uncertain": uncertainty >= UNCERTAINTY_THRESHOLD,
+            "interval": [p_raw, p_raw],
             "model_version": self.version,
         }
 
@@ -81,10 +85,9 @@ class CanaryPredictor:
         return target.predict(req)
 
 
-def _read_meta(folder: Path) -> dict:
-    meta_file = folder / "meta.json"
-    if meta_file.exists():
-        return json.loads(meta_file.read_text(encoding="utf-8"))
+def _read_json(path: Path) -> dict:
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return {}
 
 
@@ -92,10 +95,13 @@ def _load_local(path: Path) -> SklearnPredictor:
     import joblib
 
     model = joblib.load(path)
-    meta = _read_meta(path.parent)
+    meta = _read_json(path.parent / "meta.json")
+    unc = _read_json(path.parent / "uncertainty.json")
     columns = meta.get("input_columns", DEFAULT_COLUMNS)
     version = meta.get("model_version", path.stem)
-    return SklearnPredictor(model, version, columns, conformal=meta.get("conformal"))
+    if not unc.get("params"):
+        log.warning("uncertainty.json absent ou sans 'params' : regle d'incertitude provisoire")
+    return SklearnPredictor(model, version, columns, uncertainty_params=unc.get("params"))
 
 
 def _resolve_mlflow(uri: str):
@@ -119,16 +125,16 @@ def _resolve_mlflow(uri: str):
     return os.getenv("MODEL_VERSION", uri), None
 
 
-def _download_meta(run_id: str | None) -> dict:
+def _download_json(run_id: str | None, name: str) -> dict:
     if not run_id:
         return {}
     try:
         import mlflow.artifacts
 
-        path = mlflow.artifacts.download_artifacts(run_id=run_id, artifact_path="meta.json")
+        path = mlflow.artifacts.download_artifacts(run_id=run_id, artifact_path=name)
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception:
-        log.warning("meta.json introuvable dans le run %s (colonnes par defaut)", run_id)
+        log.warning("%s introuvable dans le run %s", name, run_id)
         return {}
 
 
@@ -138,10 +144,12 @@ def _load_mlflow(uri: str) -> SklearnPredictor:
 
     mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "http://127.0.0.1:5000"))
     version, run_id = _resolve_mlflow(uri)
-    meta = _download_meta(run_id)
+    meta = _download_json(run_id, "meta.json")
+    unc = _download_json(run_id, "uncertainty.json")
     model = mlflow.sklearn.load_model(uri)
     return SklearnPredictor(
-        model, version, meta.get("input_columns", DEFAULT_COLUMNS), conformal=meta.get("conformal")
+        model, version, meta.get("input_columns", DEFAULT_COLUMNS),
+        uncertainty_params=unc.get("params"),
     )
 
 
