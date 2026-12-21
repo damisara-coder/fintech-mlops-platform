@@ -161,7 +161,7 @@ def _load(uri: str):
 
 def load_predictor():
     uri = os.getenv("MODEL_URI", "").strip()
-    if not uri:
+    if not uri or uri.lower() == "dummy":
         log.warning("MODEL_URI vide : DummyPredictor utilise")
         return DummyPredictor()
     try:
