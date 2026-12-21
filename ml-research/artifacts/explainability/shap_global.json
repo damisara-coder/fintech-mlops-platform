@@ -1,0 +1,244 @@
+{
+  "units": "log-odds du modèle brut",
+  "n_transactions": 56746,
+  "table": [
+    {
+      "variable": "V4",
+      "mean_abs_shap": 1.070422,
+      "part_%": 14.40406,
+      "fraudes_reelles": 1.524717,
+      "incertaines_revue": 1.36367,
+      "legitimes_approuvees": 1.069185
+    },
+    {
+      "variable": "V14",
+      "mean_abs_shap": 0.910097,
+      "part_%": 12.246648,
+      "fraudes_reelles": 6.173114,
+      "incertaines_revue": 2.430969,
+      "legitimes_approuvees": 0.899008
+    },
+    {
+      "variable": "V12",
+      "mean_abs_shap": 0.417566,
+      "part_%": 5.618946,
+      "fraudes_reelles": 0.755296,
+      "incertaines_revue": 0.465218,
+      "legitimes_approuvees": 0.416975
+    },
+    {
+      "variable": "V10",
+      "mean_abs_shap": 0.378957,
+      "part_%": 5.099412,
+      "fraudes_reelles": 1.03302,
+      "incertaines_revue": 0.644867,
+      "legitimes_approuvees": 0.377429
+    },
+    {
+      "variable": "V3",
+      "mean_abs_shap": 0.32248,
+      "part_%": 4.339426,
+      "fraudes_reelles": 0.308159,
+      "incertaines_revue": 0.244476,
+      "legitimes_approuvees": 0.322637
+    },
+    {
+      "variable": "V20",
+      "mean_abs_shap": 0.315291,
+      "part_%": 4.242693,
+      "fraudes_reelles": 0.285063,
+      "incertaines_revue": 0.347246,
+      "legitimes_approuvees": 0.315303
+    },
+    {
+      "variable": "V19",
+      "mean_abs_shap": 0.288756,
+      "part_%": 3.885621,
+      "fraudes_reelles": 0.199441,
+      "incertaines_revue": 0.278974,
+      "legitimes_approuvees": 0.288902
+    },
+    {
+      "variable": "V11",
+      "mean_abs_shap": 0.280097,
+      "part_%": 3.769111,
+      "fraudes_reelles": 0.228558,
+      "incertaines_revue": 0.258062,
+      "legitimes_approuvees": 0.280244
+    },
+    {
+      "variable": "V8",
+      "mean_abs_shap": 0.273565,
+      "part_%": 3.681205,
+      "fraudes_reelles": 0.864601,
+      "incertaines_revue": 0.651867,
+      "legitimes_approuvees": 0.271863
+    },
+    {
+      "variable": "V15",
+      "mean_abs_shap": 0.241443,
+      "part_%": 3.248958,
+      "fraudes_reelles": 0.218403,
+      "incertaines_revue": 0.317763,
+      "legitimes_approuvees": 0.241331
+    },
+    {
+      "variable": "V9",
+      "mean_abs_shap": 0.232299,
+      "part_%": 3.12591,
+      "fraudes_reelles": 0.257725,
+      "incertaines_revue": 0.211977,
+      "legitimes_approuvees": 0.232298
+    },
+    {
+      "variable": "V28",
+      "mean_abs_shap": 0.231255,
+      "part_%": 3.11186,
+      "fraudes_reelles": 0.572442,
+      "incertaines_revue": 0.397142,
+      "legitimes_approuvees": 0.230391
+    },
+    {
+      "variable": "V26",
+      "mean_abs_shap": 0.197709,
+      "part_%": 2.660461,
+      "fraudes_reelles": 0.249689,
+      "incertaines_revue": 0.229027,
+      "legitimes_approuvees": 0.197551
+    },
+    {
+      "variable": "V16",
+      "mean_abs_shap": 0.197056,
+      "part_%": 2.651675,
+      "fraudes_reelles": 0.300742,
+      "incertaines_revue": 0.285201,
+      "legitimes_approuvees": 0.196756
+    },
+    {
+      "variable": "V6",
+      "mean_abs_shap": 0.194674,
+      "part_%": 2.619612,
+      "fraudes_reelles": 0.225908,
+      "incertaines_revue": 0.202098,
+      "legitimes_approuvees": 0.194629
+    },
+    {
+      "variable": "Amount",
+      "mean_abs_shap": 0.193215,
+      "part_%": 2.599978,
+      "fraudes_reelles": 0.516071,
+      "incertaines_revue": 0.36264,
+      "legitimes_approuvees": 0.192401
+    },
+    {
+      "variable": "V25",
+      "mean_abs_shap": 0.192912,
+      "part_%": 2.595906,
+      "fraudes_reelles": 0.124702,
+      "incertaines_revue": 0.142762,
+      "legitimes_approuvees": 0.193122
+    },
+    {
+      "variable": "V27",
+      "mean_abs_shap": 0.171646,
+      "part_%": 2.309739,
+      "fraudes_reelles": 0.151129,
+      "incertaines_revue": 0.204334,
+      "legitimes_approuvees": 0.171612
+    },
+    {
+      "variable": "V1",
+      "mean_abs_shap": 0.164901,
+      "part_%": 2.218985,
+      "fraudes_reelles": 0.124295,
+      "incertaines_revue": 0.200043,
+      "legitimes_approuvees": 0.164919
+    },
+    {
+      "variable": "V24",
+      "mean_abs_shap": 0.16395,
+      "part_%": 2.206187,
+      "fraudes_reelles": 0.195436,
+      "incertaines_revue": 0.199917,
+      "legitimes_approuvees": 0.163829
+    },
+    {
+      "variable": "V7",
+      "mean_abs_shap": 0.162708,
+      "part_%": 2.189474,
+      "fraudes_reelles": 1.824477,
+      "incertaines_revue": 0.644433,
+      "legitimes_approuvees": 0.159187
+    },
+    {
+      "variable": "V18",
+      "mean_abs_shap": 0.152835,
+      "part_%": 2.056619,
+      "fraudes_reelles": 0.140063,
+      "incertaines_revue": 0.1526,
+      "legitimes_approuvees": 0.152847
+    },
+    {
+      "variable": "V13",
+      "mean_abs_shap": 0.150972,
+      "part_%": 2.031542,
+      "fraudes_reelles": 0.173929,
+      "incertaines_revue": 0.221859,
+      "legitimes_approuvees": 0.150795
+    },
+    {
+      "variable": "V22",
+      "mean_abs_shap": 0.128365,
+      "part_%": 1.727334,
+      "fraudes_reelles": 0.177634,
+      "incertaines_revue": 0.236667,
+      "legitimes_approuvees": 0.12805
+    },
+    {
+      "variable": "V5",
+      "mean_abs_shap": 0.106834,
+      "part_%": 1.437601,
+      "fraudes_reelles": 0.123987,
+      "incertaines_revue": 0.158927,
+      "legitimes_approuvees": 0.106712
+    },
+    {
+      "variable": "V17",
+      "mean_abs_shap": 0.086674,
+      "part_%": 1.166324,
+      "fraudes_reelles": 0.423934,
+      "incertaines_revue": 0.275087,
+      "legitimes_approuvees": 0.085819
+    },
+    {
+      "variable": "V21",
+      "mean_abs_shap": 0.071785,
+      "part_%": 0.965974,
+      "fraudes_reelles": 0.14428,
+      "incertaines_revue": 0.105919,
+      "legitimes_approuvees": 0.071609
+    },
+    {
+      "variable": "V2",
+      "mean_abs_shap": 0.069286,
+      "part_%": 0.932344,
+      "fraudes_reelles": 0.121895,
+      "incertaines_revue": 0.188551,
+      "legitimes_approuvees": 0.068978
+    },
+    {
+      "variable": "V23",
+      "mean_abs_shap": 0.063642,
+      "part_%": 0.856394,
+      "fraudes_reelles": 0.071854,
+      "incertaines_revue": 0.083934,
+      "legitimes_approuvees": 0.063598
+    }
+  ],
+  "agreement": {
+    "spearman_vs_permutation": 0.5822660098522167,
+    "top5_overlap_vs_permutation": 2,
+    "spearman_vs_gain": 0.36502463054187184,
+    "top5_overlap_vs_gain": 2
+  }
+}

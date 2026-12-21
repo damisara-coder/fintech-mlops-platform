@@ -1,0 +1,231 @@
+{
+  "note": "Explications des 3 transactions du simulateur.",
+  "units": "log-odds calibrés (contribution brute x échelle de calibration)",
+  "transactions": [
+    {
+      "scenario": "normal",
+      "decision": "APPROVED",
+      "probability": 1.1495429840546975e-05,
+      "uncertainty_score": 0.0,
+      "base_value": -6.2357,
+      "others_sum": -1.0404,
+      "shap_factors": [
+        {
+          "feature": "V4 = -0.958",
+          "contribution": -1.5779,
+          "type": "safe"
+        },
+        {
+          "feature": "V14 = 0.206",
+          "contribution": -0.8049,
+          "type": "safe"
+        },
+        {
+          "feature": "V10 = 0.851",
+          "contribution": -0.4553,
+          "type": "safe"
+        },
+        {
+          "feature": "V12 = 0.334",
+          "contribution": -0.4227,
+          "type": "safe"
+        },
+        {
+          "feature": "V24 = -0.784",
+          "contribution": -0.3924,
+          "type": "safe"
+        },
+        {
+          "feature": "V19 = -0.036",
+          "contribution": -0.2222,
+          "type": "safe"
+        },
+        {
+          "feature": "V22 = -0.706",
+          "contribution": -0.222,
+          "type": "safe"
+        }
+      ],
+      "factors": [
+        {
+          "f": "V4",
+          "c": -1.5779
+        },
+        {
+          "f": "V14",
+          "c": -0.8049
+        },
+        {
+          "f": "V10",
+          "c": -0.4553
+        },
+        {
+          "f": "V12",
+          "c": -0.4227
+        },
+        {
+          "f": "V24",
+          "c": -0.3924
+        },
+        {
+          "f": "V19",
+          "c": -0.2222
+        },
+        {
+          "f": "V22",
+          "c": -0.222
+        }
+      ]
+    },
+    {
+      "scenario": "fraude",
+      "decision": "BLOCKED",
+      "probability": 0.9925482128964334,
+      "uncertainty_score": 0.2594946608698948,
+      "base_value": -6.2357,
+      "others_sum": 0.2549,
+      "shap_factors": [
+        {
+          "feature": "V14 = -5.429",
+          "contribution": 6.0201,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V7 = -1.521",
+          "contribution": 1.5124,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V4 = 2.813",
+          "contribution": 1.4185,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V10 = -4.056",
+          "contribution": 1.2671,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "Amount = 318.11",
+          "contribution": 0.8928,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V8 = 0.853",
+          "contribution": -0.8504,
+          "type": "safe"
+        },
+        {
+          "feature": "V12 = -2.744",
+          "contribution": 0.6123,
+          "type": "fraud_risk"
+        }
+      ],
+      "factors": [
+        {
+          "f": "V14",
+          "c": 6.0201
+        },
+        {
+          "f": "V7",
+          "c": 1.5124
+        },
+        {
+          "f": "V4",
+          "c": 1.4185
+        },
+        {
+          "f": "V10",
+          "c": 1.2671
+        },
+        {
+          "f": "Amount",
+          "c": 0.8928
+        },
+        {
+          "f": "V8",
+          "c": -0.8504
+        },
+        {
+          "f": "V12",
+          "c": 0.6123
+        }
+      ]
+    },
+    {
+      "scenario": "incertain",
+      "decision": "HUMAN_REVIEW",
+      "probability": 0.22834604851795215,
+      "uncertainty_score": 0.9969896556278987,
+      "base_value": -6.2357,
+      "others_sum": -1.3791,
+      "shap_factors": [
+        {
+          "feature": "V14 = -6.440",
+          "contribution": 3.9497,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V4 = 4.810",
+          "contribution": 1.5946,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V7 = 1.347",
+          "contribution": -1.4051,
+          "type": "safe"
+        },
+        {
+          "feature": "V10 = -2.193",
+          "contribution": 0.7902,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V12 = -4.280",
+          "contribution": 0.5636,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V8 = -0.567",
+          "contribution": 0.5328,
+          "type": "fraud_risk"
+        },
+        {
+          "feature": "V28 = 0.101",
+          "contribution": 0.3714,
+          "type": "fraud_risk"
+        }
+      ],
+      "factors": [
+        {
+          "f": "V14",
+          "c": 3.9497
+        },
+        {
+          "f": "V4",
+          "c": 1.5946
+        },
+        {
+          "f": "V7",
+          "c": -1.4051
+        },
+        {
+          "f": "V10",
+          "c": 0.7902
+        },
+        {
+          "f": "V12",
+          "c": 0.5636
+        },
+        {
+          "f": "V8",
+          "c": 0.5328
+        },
+        {
+          "f": "V28",
+          "c": 0.3714
+        }
+      ]
+    }
+  ]
+}
