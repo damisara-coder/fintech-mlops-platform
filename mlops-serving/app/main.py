@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
 from .model_loader import load_predictor
 from .schemas import PredictRequest, PredictResponse
@@ -17,11 +17,30 @@ LATENCY = Histogram(
     "predict_latency_seconds", "Latence d'inférence",
     buckets=(0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0),
 )
+PREDICT_BY_VERSION = Counter(
+    "predict_by_model_version_total", "Prédictions par version de modèle", ["model_version"]
+)
+MODEL_INFO = Gauge("model_info", "Modèle actuellement servi (1 = actif)", ["model_version"])
+
+
+def _warm_up(predictor):
+    """Requête à vide pour payer le coût d'initialisation (XGBoost) avant la première
+    vraie requête. N'incrémente pas les métriques Prometheus."""
+    try:
+        feats = {f"V{i}": 0.0 for i in range(1, 29)}
+        feats["Amount"] = 0.0
+        predictor.predict(PredictRequest(tx_id="warmup", features=feats))
+    except Exception:
+        pass
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.predictor = load_predictor()  # chargement unique
+    predictor = load_predictor()  # chargement unique
+    app.state.predictor = predictor
+    if predictor is not None:
+        _warm_up(predictor)
+        MODEL_INFO.labels(predictor.version).set(1)
     yield
 
 
@@ -50,8 +69,12 @@ def reload_model(request: Request):
     """Recharge le modèle (relit l'alias MLflow). Désactivé sauf ENABLE_ADMIN=true."""
     if os.getenv("ENABLE_ADMIN", "false").lower() != "true":
         raise HTTPException(status_code=404, detail="not found")
-    request.app.state.predictor = load_predictor()
-    return {"status": "reloaded", "model_version": request.app.state.predictor.version}
+    predictor = load_predictor()
+    _warm_up(predictor)
+    request.app.state.predictor = predictor
+    MODEL_INFO.clear()
+    MODEL_INFO.labels(predictor.version).set(1)
+    return {"status": "reloaded", "model_version": predictor.version}
 
 
 @app.post("/predict", response_model=PredictResponse)
@@ -70,6 +93,7 @@ async def predict(req: PredictRequest, request: Request):
 
     LATENCY.observe(elapsed)
     REQUESTS.labels("ok").inc()
+    PREDICT_BY_VERSION.labels(result["model_version"]).inc()
     if result["is_uncertain"]:
         UNCERTAIN.inc()
     return PredictResponse(**result, latency_ms=int(elapsed * 1000))
