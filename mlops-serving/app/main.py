@@ -1,8 +1,10 @@
 import asyncio
+import json
 import os
 import random
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
@@ -21,6 +23,7 @@ PREDICT_BY_VERSION = Counter(
     "predict_by_model_version_total", "Prédictions par version de modèle", ["model_version"]
 )
 MODEL_INFO = Gauge("model_info", "Modèle actuellement servi (1 = actif)", ["model_version"])
+EXPLAIN_REQUESTS = Counter("explain_requests_total", "Requêtes /explain", ["status"])
 
 
 def _warm_up(predictor):
@@ -34,10 +37,26 @@ def _warm_up(predictor):
         pass
 
 
+def _load_explain_params():
+    """Paramètres d'explication (P2.9) : variable EXPLAIN_PARAMS, ou explain_params.json
+    à côté du modèle local. None si absent : /explain répond alors 503."""
+    path = os.getenv("EXPLAIN_PARAMS", "").strip()
+    if not path:
+        uri = os.getenv("MODEL_URI", "").strip()
+        if uri and not uri.startswith(("models:/", "runs:/")):
+            candidate = Path(uri).parent / "explain_params.json"
+            if candidate.exists():
+                path = str(candidate)
+    if path and Path(path).exists():
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    return None
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     predictor = load_predictor()  # chargement unique
     app.state.predictor = predictor
+    app.state.explain_params = _load_explain_params()
     if predictor is not None:
         _warm_up(predictor)
         MODEL_INFO.labels(predictor.version).set(1)
@@ -72,9 +91,32 @@ def reload_model(request: Request):
     predictor = load_predictor()
     _warm_up(predictor)
     request.app.state.predictor = predictor
+    request.app.state.explain_params = _load_explain_params()
     MODEL_INFO.clear()
     MODEL_INFO.labels(predictor.version).set(1)
     return {"status": "reloaded", "model_version": predictor.version}
+
+
+@app.post("/explain")
+def explain_transaction(req: PredictRequest, request: Request):
+    """Explication locale (log-odds calibrés) d'une transaction, pour la file de revue.
+    À n'appeler que pour les transactions HUMAN_REVIEW (contrat d'explicabilité, P2.9)."""
+    predictor = getattr(request.app.state, "predictor", None)
+    stable = getattr(predictor, "stable", predictor)  # avec le canary : le modèle stable
+    pipeline = getattr(stable, "model", None)
+    params = getattr(request.app.state, "explain_params", None)
+    if pipeline is None or params is None:
+        EXPLAIN_REQUESTS.labels("unavailable").inc()
+        raise HTTPException(
+            status_code=503,
+            detail="explication indisponible : modèle réel et explain_params.json requis",
+        )
+    from .explain import explain  # import tardif : xgboost n'est requis que pour cette route
+
+    out = explain(pipeline, req.features.model_dump(), params)
+    out["model_version"] = stable.version
+    EXPLAIN_REQUESTS.labels("ok").inc()
+    return out
 
 
 @app.post("/predict", response_model=PredictResponse)
