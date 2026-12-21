@@ -140,3 +140,5 @@ secrets/
 logs/
 mlops-serving/models/model.joblib
 mlops-serving/models/**/*.joblib
+
+mlops-serving/model/
