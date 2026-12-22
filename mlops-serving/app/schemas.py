@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class Features(BaseModel):
     """29 features brutes du modèle (schéma P2 v1.0.0). Rien d'autre n'est accepté."""
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     V1: float
     V2: float
