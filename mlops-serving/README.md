@@ -49,7 +49,8 @@ mlops-serving/
 │   ├── log_champion.py             # champion (P2.7) -> Registry, alias production
 │   ├── registry.py                 # alias du Registry (démo, liste, promotion, retour arrière)
 │   ├── prepare_model_package.py    # prépare model/ pour l'image Docker
-│   └── benchmark_latency.py        # mesure de latence de /predict et /explain
+│   ├── benchmark_latency.py        # mesure de latence de /predict et /explain
+│   └── pipeline.py                 # pipeline reproductible en une commande
 ├── tests/                  # PyTest
 ├── init_experiments.py     # crée les experiments MLflow
 ├── requirements.txt        # dépendances de production (versions exactes)
@@ -199,7 +200,11 @@ MLflow 2.16.
 | Enregistrement du champion | `log_champion.py` |
 | Déploiement | `MODEL_URI=models:/fraud-model@production`, ou image Docker (section 8) |
 
-Ces étapes sont enchaînées à la main : il n'y a pas encore de commande unique.
+Commande unique (serveur MLflow démarré) : `python scripts/pipeline.py`. Elle vérifie le package
+de P2 contre son `MANIFEST.json`, enregistre le benchmark, la validation statistique et le champion
+dans MLflow, pose l'alias `production`, puis charge `models:/fraud-model@production` et rejoue les
+trois transactions de démonstration (durée : environ 45 secondes). `--steps check smoke` n'exécute
+que certaines étapes. Chaque exécution complète ajoute des runs et une nouvelle version de `fraud-model`.
 
 ### Rechargement à chaud, retour arrière, canary
 
@@ -317,5 +322,6 @@ python -m pytest -q       # depuis mlops-serving/
 | `test_explain.py` | cas de référence de l'explication ; 503 sans modèle réel |
 | `test_model_loader.py`, `test_loader_failures.py`, `test_loader_dummy.py` | chargement, repli, erreurs |
 | `test_canary.py` | répartition du canary |
+| `test_pipeline.py` | contrôle du package champion (fins de ligne, modèle modifié, fichier manquant) |
 
 `tests/conftest.py` efface les variables d'environnement du service avant chaque test.
