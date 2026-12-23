@@ -199,7 +199,11 @@ MLflow 2.16.
 | Enregistrement du champion | `log_champion.py` |
 | Déploiement | `MODEL_URI=models:/fraud-model@production`, ou image Docker (section 8) |
 
-Ces étapes sont enchaînées à la main : il n'y a pas encore de commande unique.
+Commande unique (serveur MLflow démarré) : `python scripts/pipeline.py`. Elle vérifie le package
+de P2 contre son `MANIFEST.json`, enregistre le benchmark, la validation statistique et le champion
+dans MLflow, pose l'alias `production`, puis charge `models:/fraud-model@production` et rejoue les
+trois transactions de démonstration. `--steps check smoke` n'exécute que certaines étapes. Chaque
+exécution complète ajoute des runs et une nouvelle version de `fraud-model`.
 
 ### Rechargement à chaud, retour arrière, canary
 
