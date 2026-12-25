@@ -63,7 +63,8 @@
         },
         "additionalProperties": false
       }
-    }
+    },
+    "additionalProperties": false
   },
   "response": {
     "status_code": 200,
@@ -120,6 +121,30 @@
         "type": "integer",
         "description": "Temps de calcul de l'inférence en millisecondes",
         "example": 38
+      }
+    }
+  },
+  "error_responses": {
+    "422": {
+      "description": "Erreur de validation Pydantic (champ manquant, champ supplémentaire interdit, ou NaN/Infinity). Sans écho de 'input'.",
+      "schema": {
+        "type": "object",
+        "required": ["detail"],
+        "properties": {
+          "detail": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["loc", "msg", "type"],
+              "properties": {
+                "loc": { "type": "array", "items": { "type": ["string", "integer"] } },
+                "msg": { "type": "string" },
+                "type": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          }
+        }
       }
     }
   }

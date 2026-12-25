@@ -1,6 +1,7 @@
 package com.fintech.risk.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fintech.risk.dto.ml.ExplainResponse;
 import lombok.*;
 import java.time.Instant;
 import java.util.List;
@@ -28,7 +29,13 @@ public class RiskScoreResponse {
 
     private Double uncertainty;
 
+    @JsonProperty("conformal_interval")
+    private List<Double> conformalInterval;
+
     private List<FactorContribution> factors;
+
+    @JsonProperty("shap_factors")
+    private List<ExplainResponse.ShapFactor> shapFactors;
 
     @JsonProperty("audit_id")
     private String auditId;

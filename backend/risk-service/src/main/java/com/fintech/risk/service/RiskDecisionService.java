@@ -3,6 +3,7 @@ package com.fintech.risk.service;
 import com.fintech.risk.dto.FactorContribution;
 import com.fintech.risk.dto.RiskScoreRequest;
 import com.fintech.risk.dto.RiskScoreResponse;
+import com.fintech.risk.dto.ml.ExplainResponse;
 import com.fintech.risk.dto.ml.PredictRequest;
 import com.fintech.risk.dto.ml.PredictResponse;
 import com.fintech.risk.model.Decision;
@@ -73,7 +74,36 @@ public class RiskDecisionService {
                 .block();
 
         long latency = System.currentTimeMillis() - startTime;
-        return applyDecisionPolicy(request, mlResponse, (int) latency);
+        RiskScoreResponse response = applyDecisionPolicy(request, mlResponse, (int) latency);
+
+        // 3. Appel /explain uniquement si la transaction est routée en HUMAN_REVIEW (contrat P2.9 §3)
+        if ("HUMAN_REVIEW".equals(response.getDecision())) {
+            enrichWithExplain(predictRequest, response);
+        }
+        return response;
+    }
+
+    private void enrichWithExplain(PredictRequest predictRequest, RiskScoreResponse response) {
+        try {
+            ExplainResponse explainResponse = webClient.post()
+                    .uri("/explain")
+                    .bodyValue(predictRequest)
+                    .retrieve()
+                    .bodyToMono(ExplainResponse.class)
+                    .timeout(Duration.ofMillis(500))
+                    .block();
+
+            if (explainResponse != null) {
+                if (explainResponse.getFactors() != null && !explainResponse.getFactors().isEmpty()) {
+                    response.setFactors(explainResponse.getFactors());
+                }
+                if (explainResponse.getShapFactors() != null && !explainResponse.getShapFactors().isEmpty()) {
+                    response.setShapFactors(explainResponse.getShapFactors());
+                }
+            }
+        } catch (Exception e) {
+            log.debug("Appel FastAPI /explain indisponible ({}), conservation des facteurs génériques de repli.", e.getMessage());
+        }
     }
 
     /**
@@ -100,12 +130,24 @@ public class RiskDecisionService {
         String riskBand = getRiskBand(riskScore);
         String auditId = "a-" + UUID.randomUUID().toString().substring(0, 5);
 
-        // Facteurs explicatifs SHAP pour la console d'audit / revue humaine
+        List<Double> interval = (mlResponse != null && mlResponse.getInterval() != null && mlResponse.getInterval().size() == 2)
+                ? mlResponse.getInterval()
+                : List.of(Math.max(0.0, proba - uncertainty / 2.0), Math.min(1.0, proba + uncertainty / 2.0));
+
+        // Facteurs explicatifs SHAP génériques par défaut (ADR-003, surchargés par /explain en HUMAN_REVIEW)
         List<FactorContribution> factors = List.of(
                 FactorContribution.builder().f("V14").c(-0.31).build(),
                 FactorContribution.builder().f("V17").c(0.22).build(),
                 FactorContribution.builder().f("Amount").c(0.18).build(),
                 FactorContribution.builder().f("V12").c(-0.14).build()
+        );
+
+        List<ExplainResponse.ShapFactor> defaultShapFactors = List.of(
+                ExplainResponse.ShapFactor.builder().feature("V14 = -0.3111").contribution(0.31).type("fraud_risk").build(),
+                ExplainResponse.ShapFactor.builder().feature("V4 = 1.3781").contribution(0.22).type("fraud_risk").build(),
+                ExplainResponse.ShapFactor.builder().feature("Amount = " + (request.getAmount() != null ? request.getAmount() : 0)).contribution(0.14).type("fraud_risk").build(),
+                ExplainResponse.ShapFactor.builder().feature("V12 = -0.6178").contribution(-0.18).type("safe").build(),
+                ExplainResponse.ShapFactor.builder().feature("V17 = 0.2079").contribution(-0.08).type("safe").build()
         );
 
         // Sauvegarde de la décision en base PostgreSQL
@@ -132,7 +174,9 @@ public class RiskDecisionService {
                 .riskBand(riskBand)
                 .modelVersion(modelVersion)
                 .uncertainty(uncertainty)
+                .conformalInterval(interval)
                 .factors(factors)
+                .shapFactors(defaultShapFactors)
                 .auditId(auditId)
                 .decidedAt(Instant.now())
                 .build();

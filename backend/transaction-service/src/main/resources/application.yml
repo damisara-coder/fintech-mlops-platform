@@ -28,6 +28,8 @@ services:
     url: ${AUTH_SERVICE_URL:http://localhost:8081}
   ml-service:
     url: ${ML_SERVICE_URL:http://localhost:8000}
+  analytics:
+    artifacts-dir: ${ANALYTICS_ARTIFACTS_DIR:../ml-research/artifacts}
 
 management:
   endpoints:

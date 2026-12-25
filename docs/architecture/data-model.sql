@@ -54,6 +54,9 @@ CREATE TABLE IF NOT EXISTS transactions (
     risk_score INT,       -- 0 à 100
     probability DOUBLE PRECISION,
     uncertainty_score DOUBLE PRECISION,
+    conformal_low DOUBLE PRECISION,
+    conformal_high DOUBLE PRECISION,
+    shap_factors_json TEXT,
     model_version VARCHAR(50),
     latency_ms INT,
     review_status VARCHAR(30) DEFAULT 'NONE',

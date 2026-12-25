@@ -69,17 +69,26 @@ public class TransactionController {
     }
 
     /**
-     * Flux des transactions avec filtrage par statut et limitation du nombre de résultats.
+     * Flux des transactions avec filtrage par statut ou décision et limitation du nombre de résultats.
      * Alimente le Live Feed du Dashboard React (Maquette 2).
+     * Tolère ?status=HUMAN_REVIEW|APPROVED|BLOCKED en plus de ?status=PENDING|EVALUATED et ?decision=...
      */
     @GetMapping
     public ResponseEntity<List<Transaction>> getAllTransactions(
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String decision,
             @RequestParam(required = false, defaultValue = "50") int limit) {
 
         List<Transaction> transactions;
-        if (status != null && !status.isBlank()) {
-            transactions = transactionRepository.findByStatusOrderByCreatedAtDesc(status.toUpperCase());
+        if (decision != null && !decision.isBlank()) {
+            transactions = transactionRepository.findByDecisionOrderByCreatedAtDesc(decision.toUpperCase());
+        } else if (status != null && !status.isBlank()) {
+            String upper = status.toUpperCase();
+            if ("HUMAN_REVIEW".equals(upper) || "APPROVED".equals(upper) || "BLOCKED".equals(upper)) {
+                transactions = transactionRepository.findByDecisionOrderByCreatedAtDesc(upper);
+            } else {
+                transactions = transactionRepository.findByStatusOrderByCreatedAtDesc(upper);
+            }
         } else {
             transactions = transactionRepository.findAllByOrderByCreatedAtDesc();
         }
