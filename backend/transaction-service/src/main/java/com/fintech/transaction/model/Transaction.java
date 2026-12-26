@@ -62,6 +62,15 @@ public class Transaction {
     @Column(name = "uncertainty_score")
     private Double uncertaintyScore;
 
+    @Column(name = "conformal_low")
+    private Double conformalLow;
+
+    @Column(name = "conformal_high")
+    private Double conformalHigh;
+
+    @Column(name = "shap_factors_json", columnDefinition = "TEXT")
+    private String shapFactorsJson;
+
     @Column(name = "model_version", length = 50)
     private String modelVersion;
 

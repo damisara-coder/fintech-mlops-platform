@@ -1,5 +1,7 @@
 package com.fintech.transaction.service;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fintech.transaction.dto.*;
 import com.fintech.transaction.model.Transaction;
 import com.fintech.transaction.repository.TransactionRepository;
@@ -23,6 +25,7 @@ public class TransactionProcessingService {
     private static final Logger log = LoggerFactory.getLogger(TransactionProcessingService.class);
 
     private final TransactionRepository transactionRepository;
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final WebClient riskWebClient;
     private final WebClient auditWebClient;
     private final WebClient notificationWebClient;
@@ -149,6 +152,17 @@ public class TransactionProcessingService {
         tx.setRiskScore(score);
         tx.setProbability(score / 100.0);
         tx.setUncertaintyScore(uncertainty);
+        if (riskResponse.getConformalInterval() != null && riskResponse.getConformalInterval().size() == 2) {
+            tx.setConformalLow(riskResponse.getConformalInterval().get(0));
+            tx.setConformalHigh(riskResponse.getConformalInterval().get(1));
+        }
+        if (riskResponse.getShapFactors() != null && !riskResponse.getShapFactors().isEmpty()) {
+            try {
+                tx.setShapFactorsJson(objectMapper.writeValueAsString(riskResponse.getShapFactors()));
+            } catch (Exception e) {
+                log.debug("Impossible de sérialiser shapFactors: {}", e.getMessage());
+            }
+        }
         tx.setModelVersion(riskResponse.getModelVersion() != null ? riskResponse.getModelVersion() : "v4.2");
         tx.setLatencyMs(latencyMs > 0 ? latencyMs : 35);
         tx.setReviewStatus("HUMAN_REVIEW".equals(decision) ? "PENDING_REVIEW" : "NONE");
@@ -247,6 +261,12 @@ public class TransactionProcessingService {
 
         double proba = transaction.getProbability() != null ? transaction.getProbability() : 0.5;
         double uncertainty = transaction.getUncertaintyScore() != null ? transaction.getUncertaintyScore() : 0.02;
+        List<Double> interval = (transaction.getConformalLow() != null && transaction.getConformalHigh() != null)
+                ? List.of(transaction.getConformalLow(), transaction.getConformalHigh())
+                : List.of(
+                        Math.max(0.0, Math.round((proba - uncertainty / 2.0) * 100.0) / 100.0),
+                        Math.min(1.0, Math.round((proba + uncertainty / 2.0) * 100.0) / 100.0)
+                );
 
         return SimulationResponse.builder()
                 .txId(txId)
@@ -254,10 +274,7 @@ public class TransactionProcessingService {
                 .probability(proba)
                 .uncertaintyScore(uncertainty)
                 .isUncertain("HUMAN_REVIEW".equals(transaction.getDecision()))
-                .conformalInterval(List.of(
-                        Math.max(0.0, Math.round((proba - uncertainty / 2.0) * 100.0) / 100.0),
-                        Math.min(1.0, Math.round((proba + uncertainty / 2.0) * 100.0) / 100.0)
-                ))
+                .conformalInterval(interval)
                 .modelVersion(transaction.getModelVersion())
                 .latencyMs(latencyMs > 0 ? latencyMs : 38)
                 .auditId(riskResponse.getAuditId())
@@ -289,8 +306,10 @@ public class TransactionProcessingService {
                 : (tx.getRiskScore() != null ? tx.getRiskScore() / 100.0 : 0.52);
         double uncertainty = tx.getUncertaintyScore() != null ? tx.getUncertaintyScore() : 0.34;
         double halfWidth = Math.round((uncertainty / 2.0) * 1000.0) / 1000.0;
-        double inf = Math.max(0.0, Math.round((proba - halfWidth) * 1000.0) / 1000.0);
-        double sup = Math.min(1.0, Math.round((proba + halfWidth) * 1000.0) / 1000.0);
+        double inf = tx.getConformalLow() != null ? tx.getConformalLow()
+                : Math.max(0.0, Math.round((proba - halfWidth) * 1000.0) / 1000.0);
+        double sup = tx.getConformalHigh() != null ? tx.getConformalHigh()
+                : Math.min(1.0, Math.round((proba + halfWidth) * 1000.0) / 1000.0);
 
         Instant created = tx.getCreatedAt() != null ? tx.getCreatedAt() : Instant.now();
         int hour = created.atZone(ZoneOffset.UTC).getHour();
@@ -321,15 +340,8 @@ public class TransactionProcessingService {
                 .modelVersion(tx.getModelVersion() != null ? tx.getModelVersion() : "v4.2")
                 .build();
 
-        // Libellés SHAP génériques alignés ADR-003 (V1..V28 + Amount)
-        List<HumanReviewItemDto.ShapFactor> shapFactors = List.of(
-                HumanReviewItemDto.ShapFactor.builder().feature("V14 = -0.3111").contribution(0.31).type("fraud_risk").build(),
-                HumanReviewItemDto.ShapFactor.builder().feature("V4 = 1.3781").contribution(0.22).type("fraud_risk").build(),
-                HumanReviewItemDto.ShapFactor.builder().feature("Amount = " + txInfo.getAmount()).contribution(0.14).type("fraud_risk").build(),
-                HumanReviewItemDto.ShapFactor.builder().feature("V12 = -0.6178").contribution(-0.18).type("safe").build(),
-                HumanReviewItemDto.ShapFactor.builder().feature("V17 = 0.2079").contribution(-0.08).type("safe").build(),
-                HumanReviewItemDto.ShapFactor.builder().feature("V1 = -1.3598").contribution(0.00).type("neutral").build()
-        );
+        // Facteurs SHAP persistés depuis FastAPI /explain (ou valeurs génériques ADR-003 par défaut)
+        List<HumanReviewItemDto.ShapFactor> shapFactors = parseShapFactors(tx, txInfo.getAmount());
 
         return HumanReviewItemDto.builder()
                 .txId(tx.getId())
@@ -339,6 +351,31 @@ public class TransactionProcessingService {
                 .shapFactors(shapFactors)
                 .queueSlaRemainingMinutes(slaRemaining)
                 .build();
+    }
+
+    private List<HumanReviewItemDto.ShapFactor> parseShapFactors(Transaction tx, Double amount) {
+        if (tx.getShapFactorsJson() != null && !tx.getShapFactorsJson().isBlank()) {
+            try {
+                List<HumanReviewItemDto.ShapFactor> parsed = objectMapper.readValue(
+                        tx.getShapFactorsJson(),
+                        new TypeReference<List<HumanReviewItemDto.ShapFactor>>() {}
+                );
+                if (parsed != null && !parsed.isEmpty()) {
+                    return parsed;
+                }
+            } catch (Exception e) {
+                log.debug("Erreur lecture shapFactorsJson pour {}: {}", tx.getId(), e.getMessage());
+            }
+        }
+        // Valeurs génériques conformes ADR-003 (V1..V28 + Amount) si /explain n'était pas joignable
+        return List.of(
+                HumanReviewItemDto.ShapFactor.builder().feature("V14 = -0.3111").contribution(0.31).type("fraud_risk").build(),
+                HumanReviewItemDto.ShapFactor.builder().feature("V4 = 1.3781").contribution(0.22).type("fraud_risk").build(),
+                HumanReviewItemDto.ShapFactor.builder().feature("Amount = " + amount).contribution(0.14).type("fraud_risk").build(),
+                HumanReviewItemDto.ShapFactor.builder().feature("V12 = -0.6178").contribution(-0.18).type("safe").build(),
+                HumanReviewItemDto.ShapFactor.builder().feature("V17 = 0.2079").contribution(-0.08).type("safe").build(),
+                HumanReviewItemDto.ShapFactor.builder().feature("V1 = -1.3598").contribution(0.00).type("neutral").build()
+        );
     }
 
     /**
@@ -565,6 +602,12 @@ public class TransactionProcessingService {
             notifPayload.put("risk_score", riskScore != null ? riskScore : 0);
             notifPayload.put("probability", tx.getProbability() != null ? tx.getProbability() : 0.5);
             notifPayload.put("uncertainty_score", tx.getUncertaintyScore() != null ? tx.getUncertaintyScore() : 0.0);
+            notifPayload.put("is_uncertain", "HUMAN_REVIEW".equals(decision));
+            if (tx.getConformalLow() != null && tx.getConformalHigh() != null) {
+                notifPayload.put("conformal_interval", List.of(tx.getConformalLow(), tx.getConformalHigh()));
+            }
+            notifPayload.put("model_version", tx.getModelVersion() != null ? tx.getModelVersion() : "v4.2");
+            notifPayload.put("latency_ms", tx.getLatencyMs() != null ? tx.getLatencyMs() : 38);
             notifPayload.put("audit_id", auditId != null ? auditId : "a-88213");
             notifPayload.put("timestamp", Instant.now().toString());
             notificationWebClient.post()

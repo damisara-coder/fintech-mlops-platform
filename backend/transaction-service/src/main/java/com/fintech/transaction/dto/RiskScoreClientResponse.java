@@ -28,7 +28,13 @@ public class RiskScoreClientResponse {
 
     private Double uncertainty;
 
+    @JsonProperty("conformal_interval")
+    private List<Double> conformalInterval;
+
     private List<FactorDto> factors;
+
+    @JsonProperty("shap_factors")
+    private List<HumanReviewItemDto.ShapFactor> shapFactors;
 
     @JsonProperty("audit_id")
     private String auditId;
