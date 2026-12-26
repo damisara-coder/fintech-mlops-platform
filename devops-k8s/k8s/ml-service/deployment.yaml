@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ml-service
@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: ml-service
-          image: fintech/ml-service:002b9f9
+          image: fintech/ml-service:champion
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -32,10 +32,10 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 128Mi
+              memory: 256Mi
             limits:
               cpu: 500m
-              memory: 256Mi
+              memory: 512Mi
           startupProbe:
             httpGet:
               path: /health
