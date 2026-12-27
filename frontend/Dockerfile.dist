@@ -1,0 +1,8 @@
+# Image rapide qui réutilise le dossier dist/ déjà construit sur ta machine (npm run build).
+# Aucun téléchargement npm : utile quand le réseau coupe pendant « npm install » dans Docker.
+# Usage : npm run build  puis  docker build -f Dockerfile.dist -t sentinelrisk-frontend .
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY dist /usr/share/nginx/html
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
