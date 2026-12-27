@@ -1,0 +1,18 @@
+# Python 3.11.9 - versions avec lesquelles tous les resultats de P2 ont ete produits
+imbalanced-learn==0.14.2
+ipykernel==7.2.0
+joblib==1.6.0
+jsonschema==4.26.0
+llvmlite==0.50.0
+MAPIE==1.6.0
+matplotlib==3.10.9
+nbformat==5.10.4
+numba==0.68.1
+numpy==2.4.3
+pandas==2.3.3
+pynndescent==0.8.0
+scikit-learn==1.9.1
+scipy==1.17.1
+seaborn==0.13.2
+umap-learn==0.6.0
+xgboost==3.2.0

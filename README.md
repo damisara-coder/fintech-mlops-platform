@@ -71,6 +71,7 @@ Pour garantir l'absence de conflits de merge et une séparation nette des respon
 | **Profil 4** | **Frontend & Data Viz** | `frontend/` | React, TypeScript, Vite, Tailwind, shadcn/ui, WebSocket temps réel, console Human Review. (Tâches T7-UI, IHM) |
 | **Profil 5** | **DevOps, Kubernetes & SRE** | `devops-k8s/` | Déploiements K8s, HPA, Probes liveness/readiness, Prometheus, Grafana, tests de charge k6, CI/CD. (Tâches T8, T9, T10, T11) |
 
+📊 **Rapport détaillé Data Science :** [Consulter le README](ml-research/README.md)
 ---
 
 ## 4. Les 11 Tâches du Cahier des Charges
