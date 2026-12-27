@@ -1,0 +1,6 @@
+{
+  "umap": "real",
+  "benchmark": "real",
+  "shap": "real",
+  "uncertainty": "real"
+}
