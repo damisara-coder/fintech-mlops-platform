@@ -21,6 +21,19 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
+          env:
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:8081"
+            - name: CUSTOMER_SERVICE_URL
+              value: "http://customer-service:8082"
+            - name: TRANSACTION_SERVICE_URL
+              value: "http://transaction-service:8083"
+            - name: RISK_SERVICE_URL
+              value: "http://risk-service:8084"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:8085"
+            - name: AUDIT_SERVICE_URL
+              value: "http://audit-service:8086"
           resources:
             requests:
               cpu: 100m
