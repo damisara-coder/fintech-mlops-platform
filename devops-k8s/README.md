@@ -65,3 +65,8 @@ kubectl rollout restart deployment/prometheus -n monitoring
   kubectl rollout status deployment/risk-service -n fintech
   kubectl rollout undo deployment/risk-service -n fintech
   ```
+## Local Kind Access, Frontend Manifest & DB Guardrails
+
+- **Local ingress access:** The `fintech-control-plane` Kind node exposes only `6443/tcp` (no `extraPortMappings` on `80/443`). Use `kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80` to verify `/`, `/api`, and `/ws`, or `kubectl port-forward -n fintech svc/frontend 8088:80` for `/healthz`.
+- **Frontend manifest:** Deployed from `devops-k8s/k8s/frontend/frontend.yaml` (`fintech-frontend:latest` loaded into Kind with `VITE_USE_MOCKS=false`, `VITE_API_URL=/`, `VITE_WS_URL=/ws/tx`, `VITE_GRAFANA_URL=http://localhost:3000`).
+- **PostgreSQL connection guardrails:** Keep `risk-service` and `transaction-service` at `1`–`2` replicas during rollouts and cap HikariCP pool sizes / check `max_connections` to avoid `FATAL: sorry, too many clients already`.
