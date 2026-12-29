@@ -39,17 +39,28 @@ def _warm_up(predictor):
 
 
 def _load_explain_params():
-    """Paramètres d'explication (P2.9) : variable EXPLAIN_PARAMS, ou explain_params.json
-    à côté du modèle local. None si absent : /explain répond alors 503."""
+    """Paramètres d'explication (P2.9). Ordre de recherche :
+    1. variable EXPLAIN_PARAMS ;
+    2. MODEL_URI = chemin local : explain_params.json à côté du modèle ;
+    3. MODEL_URI = models:/ ou runs:/ : artefact explain_params.json du run (posé par log_champion.py).
+    None si introuvable : /explain répond alors 503."""
     path = os.getenv("EXPLAIN_PARAMS", "").strip()
-    if not path:
-        uri = os.getenv("MODEL_URI", "").strip()
-        if uri and not uri.startswith(("models:/", "runs:/")):
-            candidate = Path(uri).parent / "explain_params.json"
-            if candidate.exists():
-                path = str(candidate)
     if path and Path(path).exists():
         return json.loads(Path(path).read_text(encoding="utf-8"))
+    uri = os.getenv("MODEL_URI", "").strip()
+    if not uri or uri.lower() == "dummy":
+        return None
+    if uri.startswith(("models:/", "runs:/")):
+        try:
+            from .model_loader import _download_json, _resolve_mlflow
+
+            _, run_id = _resolve_mlflow(uri)
+            return _download_json(run_id, "explain_params.json") or None
+        except Exception:
+            return None
+    candidate = Path(uri).parent / "explain_params.json"
+    if candidate.exists():
+        return json.loads(candidate.read_text(encoding="utf-8"))
     return None
 
 
