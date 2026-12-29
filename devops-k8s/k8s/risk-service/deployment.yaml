@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: risk-service
@@ -31,6 +31,9 @@ spec:
                 name: postgres-config
             - secretRef:
                 name: postgres-credentials
+          env:
+            - name: ML_SERVICE_URL
+              value: "http://ml-service:8000"
           resources:
             requests:
               cpu: 100m

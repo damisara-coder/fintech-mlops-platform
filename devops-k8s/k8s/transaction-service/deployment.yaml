@@ -1,4 +1,4 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: transaction-service
@@ -33,7 +33,17 @@ spec:
                 name: postgres-credentials
           env:
             - name: RISK_SERVICE_URL
-              value: http://risk-service:8084
+              value: "http://risk-service:8084"
+            - name: AUDIT_SERVICE_URL
+              value: "http://audit-service:8086"
+            - name: NOTIFICATION_SERVICE_URL
+              value: "http://notification-service:8085"
+            - name: CUSTOMER_SERVICE_URL
+              value: "http://customer-service:8082"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:8081"
+            - name: ML_SERVICE_URL
+              value: "http://ml-service:8000"
           resources:
             requests:
               cpu: 100m
